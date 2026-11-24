@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>All works — George Sydney</title>
+  <link rel="preload" href="fonts/test-signifier-light.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="fonts/SuisseIntlMono-Regular.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="page-title">
+    <h1>All works</h1>
+  </header>
+
+  <main class="artworks" aria-label="All works">
+    <div class="list-heading" role="row">
+      <span class="spacer" aria-hidden="true"></span>
+      <button class="col col-title" data-key="title" type="button">Title<img class="sort-arrow" src="assets/sort-arrow.svg" alt="" width="12" height="12"></button>
+      <button class="col col-year" data-key="year" type="button">Year<img class="sort-arrow" src="assets/sort-arrow.svg" alt="" width="12" height="12"></button>
+      <button class="col col-series" data-key="series" type="button">Series<img class="sort-arrow" src="assets/sort-arrow.svg" alt="" width="12" height="12"></button>
+      <button class="col col-width" data-key="width" type="button">Width<img class="sort-arrow" src="assets/sort-arrow.svg" alt="" width="12" height="12"></button>
+      <button class="col col-height" data-key="height" type="button">Height<img class="sort-arrow" src="assets/sort-arrow.svg" alt="" width="12" height="12"></button>
+    </div>
+    <ol class="list" id="list"></ol>
+  </main>
+
+  <!-- Large hover preview: sits above the list, below the nav and button -->
+  <div class="preview" id="preview" aria-hidden="true">
+    <img class="preview-layer" alt="">
+    <img class="preview-layer" alt="">
+  </div>
+
+  <nav class="nav" aria-label="Main">
+    <div class="nav-bar">
+      <img class="wordmark" src="assets/george-sydney.svg" alt="George Sydney" width="127" height="10">
+      <ul class="pages">
+        <li class="link is-current"><span class="bracket">[</span><span>Index</span><span class="bracket">]</span></li>
+        <li class="link"><span class="bracket">[</span><span>Series</span><span class="bracket">]</span></li>
+        <li class="link"><span class="bracket">[</span><span>About</span><span class="bracket">]</span></li>
+        <li class="link"><span class="bracket">[</span><span>Contact</span><span class="bracket">]</span></li>
+      </ul>
+    </div>
+  </nav>
+
+  <div class="view-button" aria-hidden="true">
+    <span class="icon-grid">
+      <span class="g-box"></span>
+      <span class="g-col"></span>
+      <span class="g-row"></span>
+    </span>
+  </div>
+
+  <script src="artworks.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

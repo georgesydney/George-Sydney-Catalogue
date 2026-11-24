@@ -1,0 +1,246 @@
+/* Values from Figma: "Protoype" section, Artwork list — default / hover */
+
+@font-face {
+  font-family: "Signifier";
+  src: url("fonts/test-signifier-light.woff2") format("woff2");
+  font-weight: 300;
+  font-display: block;
+}
+@font-face {
+  font-family: "Suisse Intl Mono";
+  src: url("fonts/SuisseIntlMono-Regular.woff2") format("woff2");
+  font-weight: 400;
+  font-display: block;
+}
+
+:root {
+  --paper: #fdfcfc;
+  --graphite: #242424;
+  --trace-glass: rgba(247, 245, 242, 0.7);
+
+  --1x: 4px;
+  --2x: 8px;
+  --3x: 12px;
+  --4x: 16px;
+  --6x: 24px;
+  --8x: 32px;
+  --10x: 40px;
+  --16x: 64px;
+
+  --serif: "Signifier", Georgia, serif;
+  --mono: "Suisse Intl Mono", ui-monospace, monospace;
+
+  /* column widths */
+  --c-thumb: 60px;
+  --c-title: 604px;
+  --c-year: 100px;
+  --c-series: 332px;
+  --c-dim: 100px;
+
+  --preview-size: 644px;
+  --artwork-fit: 72%; /* artwork fits within this share of its square box */
+  --dissolve: 50ms linear;
+}
+
+* { box-sizing: border-box; }
+
+html { background: var(--paper); }
+
+body {
+  margin: 0;
+  min-width: 1440px;
+  background: var(--paper);
+  color: var(--graphite);
+  font-family: var(--serif);
+  font-weight: 300;
+  font-feature-settings: "onum" 1, "pnum" 1;
+  -webkit-font-smoothing: antialiased;
+  /* room so the last rows clear the fixed nav */
+  padding-bottom: 160px;
+}
+
+/* Large / Heading L */
+.page-title { padding: var(--8x) var(--8x) var(--16x); }
+.page-title h1 {
+  margin: 0;
+  font-size: 32px;
+  line-height: var(--10x);
+  font-weight: 300;
+}
+
+/* Column header — sticky on scroll (Figma annotation) */
+.list-heading {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  gap: var(--4x);
+  padding: var(--8x) var(--8x) var(--3x);
+  background: var(--paper);
+}
+.list-heading .spacer { width: var(--c-thumb); height: 12px; flex: none; }
+
+/* Large / Label */
+.col {
+  all: unset;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex: none;
+  font-family: var(--mono);
+  font-size: 9px;
+  line-height: var(--3x);
+  letter-spacing: 0.36px;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+.col-title { width: var(--c-title); }
+.col-year { width: var(--c-year); }
+.col-series { width: var(--c-series); }
+.col-width { width: var(--c-dim); }
+.col-height { flex: 1 0 0; min-width: 1px; }
+.col:focus-visible { outline: 1px solid var(--graphite); outline-offset: 4px; }
+
+.sort-arrow { display: block; width: 12px; height: 12px; visibility: hidden; }
+.col.is-sorted .sort-arrow { visibility: visible; }
+.col.is-desc .sort-arrow { transform: rotate(180deg); }
+
+/* List */
+/* Rows are 60px with 12px between them. The gap is split into each row's
+   own padding so the pointer never falls "between" rows and the preview
+   doesn't flicker when moving down the list. */
+.list {
+  list-style: none;
+  margin: 0;
+  padding: calc(var(--8x) - var(--3x) / 2) var(--8x) 0;
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  gap: var(--4x);
+  height: calc(60px + var(--3x));
+  padding: calc(var(--3x) / 2) 0;
+  cursor: pointer;
+}
+
+/* Large / Body L */
+.cell {
+  flex: none;
+  font-size: 18px;
+  line-height: var(--6x);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.cell-title { width: var(--c-title); }
+.cell-year { width: var(--c-year); }
+.cell-series { width: var(--c-series); }
+.cell-width { width: var(--c-dim); }
+.cell-height { width: var(--c-dim); }
+
+.thumb {
+  flex: none;
+  width: var(--c-thumb);
+  height: var(--c-thumb);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.thumb img {
+  display: block;
+  max-width: var(--artwork-fit);
+  max-height: var(--artwork-fit);
+  width: auto;
+  height: auto;
+}
+
+/* Hover preview: 644px square, centred in the viewport */
+.preview {
+  position: fixed;
+  z-index: 3;
+  left: 50%;
+  top: 50%;
+  width: var(--preview-size);
+  height: var(--preview-size);
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+.preview-layer {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  max-width: var(--artwork-fit);
+  max-height: var(--artwork-fit);
+  opacity: 0;
+  transition: opacity var(--dissolve);
+}
+.preview-layer.is-visible { opacity: 1; }
+
+/* Navigation */
+.nav {
+  position: fixed;
+  z-index: 4;
+  left: 50%;
+  bottom: 0;
+  width: 640px;
+  transform: translateX(-50%);
+  padding-bottom: var(--8x);
+}
+.nav-bar {
+  height: 64px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 var(--8x);
+  border-radius: var(--1x);
+  background: var(--trace-glass);
+  -webkit-backdrop-filter: blur(20px);
+  backdrop-filter: blur(20px);
+  overflow: clip;
+}
+.wordmark { display: block; width: 126.842px; height: 10px; }
+.pages {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  align-items: center;
+  gap: var(--2x);
+  font-size: 18px;
+  line-height: var(--6x);
+  white-space: nowrap;
+}
+.link { display: flex; align-items: center; gap: var(--1x); }
+.link .bracket { opacity: 0; }
+.link.is-current .bracket { opacity: 1; }
+
+/* View switcher button (present only, not wired) */
+.view-button {
+  position: fixed;
+  z-index: 4;
+  right: var(--8x);
+  bottom: var(--8x);
+  width: 64px;
+  height: 64px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--1x);
+  background: var(--trace-glass);
+  -webkit-backdrop-filter: blur(20px);
+  backdrop-filter: blur(20px);
+}
+.icon-grid { position: relative; width: 32px; height: 32px; }
+.icon-grid > span {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  border: 1px solid var(--graphite);
+}
+.icon-grid .g-box { width: 16px; height: 16px; }
+.icon-grid .g-col { width: 4px; height: 14px; }
+.icon-grid .g-row { width: 14px; height: 4px; }
