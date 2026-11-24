@@ -39,8 +39,10 @@
       li.className = 'row';
       li.dataset.slug = a.slug;
       li.innerHTML = `
-        <span class="thumb"><img src="${thumb(a)}" alt="" loading="lazy" decoding="async"></span>
-        <span class="cell cell-title"></span>
+        <span class="lead">
+          <span class="thumb"><img src="${thumb(a)}" alt="" loading="lazy" decoding="async"></span>
+          <span class="cell cell-title"></span>
+        </span>
         <span class="cell cell-year">${a.year}</span>
         <span class="cell cell-series"></span>
         <span class="cell cell-width">${a.width} cm</span>
