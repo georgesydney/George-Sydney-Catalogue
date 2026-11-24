@@ -36,7 +36,13 @@
   --gutter: var(--4x);
   --c-thumb: 60px;
 
-  --preview-size: 644px;
+  /* Preview box fills the viewport height, stopping 16px above the nav
+     (nav is 64px tall + 32px from the bottom = 96px), with the same margin
+     at the top so it stays square and centred: 112px each side.
+     Capped by the width so it never runs off a narrow window. */
+  --nav-clearance: calc(64px + var(--8x));
+  --preview-margin: calc(var(--nav-clearance) + var(--4x));
+  --preview-size: min(100vh - 2 * var(--preview-margin), 100vw - 2 * var(--8x));
   --artwork-fit: 72%; /* artwork fits within this share of its square box */
   --dissolve: 50ms linear;
 }
