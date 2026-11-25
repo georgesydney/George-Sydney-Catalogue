@@ -5,8 +5,10 @@
   const headers = [...document.querySelectorAll('.list-heading .col')];
 
   const collator = new Intl.Collator('en', { sensitivity: 'base', numeric: true });
-  const full = (a) => `images/${a.slug}.webp`;
-  const thumb = (a) => `images/${a.slug}-thumb.webp`;
+  // Bump when images are re-exported, so browsers don't reuse stale copies.
+  const IMAGE_VERSION = 3;
+  const full = (a) => `images/${a.slug}.webp?v=${IMAGE_VERSION}`;
+  const thumb = (a) => `images/${a.slug}-thumb.webp?v=${IMAGE_VERSION}`;
 
   /* ---------- Sorting ---------- */
 
@@ -52,6 +54,7 @@
       frag.append(li);
     }
     listEl.replaceChildren(frag);
+    markActive(current);
 
     for (const h of headers) {
       const on = h.dataset.key === sort.key;
@@ -89,25 +92,47 @@
   let current = null; // slug being shown (or requested)
   let front = 0;      // index of the visible layer
 
+  // The hovered row stays at full opacity; its siblings dim (see .list.has-active).
+  function markActive(slug) {
+    listEl.classList.toggle('has-active', !!slug);
+    for (const row of listEl.children) row.classList.toggle('is-active', row.dataset.slug === slug);
+  }
+
   async function show(slug) {
     if (slug === current) return;
     current = slug;
+    markActive(slug);
     const src = await load(slug);
     if (current !== slug) return; // pointer moved on while decoding
 
     const next = layers[1 - front];
     const prev = layers[front];
     next.src = src;
-    // Dissolve the new image in; dissolve the previous one out.
-    next.classList.add('is-visible');
-    prev.classList.remove('is-visible');
+    enter(next);
+    leave(prev);
     front = 1 - front;
   }
 
   function hide() {
     current = null;
-    layers.forEach((l) => l.classList.remove('is-visible'));
+    markActive(null);
+    layers.forEach(leave);
   }
+
+  /* ---------- Motion (Figma › Motion tokens) ---------- */
+
+  const DURATION = { quick: 50, standard: 200, long: 400, xLong: 1000 };
+  const EASE = { linear: 'linear', easeOut: 'cubic-bezier(0, 0.4, 0.4, 1)' };
+
+  // Image in and out: a quick (50ms) linear dissolve, from wherever it is.
+  function fade(el, to) {
+    const from = +getComputedStyle(el).opacity;
+    if (from === to) return;
+    el.getAnimations().forEach((a) => a.cancel());
+    el.animate({ opacity: [from, to] }, { duration: DURATION.quick, easing: EASE.linear, fill: 'forwards' });
+  }
+  const enter = (el) => fade(el, 1);
+  const leave = (el) => fade(el, 0);
 
   listEl.addEventListener('pointerover', (e) => {
     const row = e.target.closest('.row');

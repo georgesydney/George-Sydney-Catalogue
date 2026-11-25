@@ -36,6 +36,8 @@
   --gutter: var(--4x);
   --c-thumb: 60px;
 
+  --quick: 50ms; /* Figma motion token */
+
   /* Preview box fills the viewport height, stopping 16px above the nav
      (nav is 64px tall + 32px from the bottom = 96px), with the same margin
      at the top so it stays square and centred: 112px each side.
@@ -43,8 +45,6 @@
   --nav-clearance: calc(64px + var(--8x));
   --preview-margin: calc(var(--nav-clearance) + var(--4x));
   --preview-size: min(100vh - 2 * var(--preview-margin), 100vw - 2 * var(--8x));
-  --artwork-fit: 72%; /* artwork fits within this share of its square box */
-  --dissolve: 50ms linear;
 }
 
 * { box-sizing: border-box; }
@@ -135,6 +135,7 @@ body {
 }
 
 .row {
+  transition: opacity var(--quick) linear;
   display: grid;
   grid-template-columns: var(--grid);
   column-gap: var(--gutter);
@@ -143,6 +144,9 @@ body {
   padding: calc(var(--3x) / 2) 0;
   cursor: pointer;
 }
+
+/* While a row is hovered, its siblings dim */
+.list.has-active .row:not(.is-active) { opacity: 0.65; }
 
 /* Large / Body L */
 .cell {
@@ -155,23 +159,20 @@ body {
 }
 .cell-title { flex: 1 1 0; }
 
+/* Each image is a square render of its Figma box: the artwork already sits
+   at its exact inset crop, keeping works proportional to each other. */
 .thumb {
   flex: none;
   width: var(--c-thumb);
   height: var(--c-thumb);
-  display: flex;
-  align-items: center;
-  justify-content: center;
 }
 .thumb img {
   display: block;
-  max-width: var(--artwork-fit);
-  max-height: var(--artwork-fit);
-  width: auto;
-  height: auto;
+  width: 100%;
+  height: 100%;
 }
 
-/* Hover preview: 644px square, centred in the viewport */
+/* Hover preview: the same square box at viewport size, centred */
 .preview {
   position: fixed;
   z-index: 3;
@@ -185,13 +186,10 @@ body {
 .preview-layer {
   position: absolute;
   inset: 0;
-  margin: auto;
-  max-width: var(--artwork-fit);
-  max-height: var(--artwork-fit);
-  opacity: 0;
-  transition: opacity var(--dissolve);
+  width: 100%;
+  height: 100%;
+  opacity: 0; /* animated in app.js using the Figma motion tokens */
 }
-.preview-layer.is-visible { opacity: 1; }
 
 /* Navigation */
 .nav {
@@ -247,14 +245,4 @@ body {
   -webkit-backdrop-filter: blur(20px);
   backdrop-filter: blur(20px);
 }
-.icon-grid { position: relative; width: 32px; height: 32px; }
-.icon-grid > span {
-  position: absolute;
-  left: 50%;
-  top: 50%;
-  transform: translate(-50%, -50%);
-  border: 1px solid var(--graphite);
-}
-.icon-grid .g-box { width: 16px; height: 16px; }
-.icon-grid .g-col { width: 4px; height: 14px; }
-.icon-grid .g-row { width: 14px; height: 4px; }
+.icon-menu { display: block; width: 32px; height: 32px; }

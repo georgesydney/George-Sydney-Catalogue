@@ -7,7 +7,7 @@ const ARTWORKS = [
     "series": "",
     "width": 15.0,
     "height": 20.0,
-    "figmaNode": "1294:63709"
+    "figmaNode": "1314:79032"
   },
   {
     "slug": "after-planning",
@@ -16,7 +16,7 @@ const ARTWORKS = [
     "series": "Transpositions",
     "width": 15.0,
     "height": 20.0,
-    "figmaNode": "1294:63721"
+    "figmaNode": "1314:79044"
   },
   {
     "slug": "alpine-adaptation",
@@ -25,7 +25,7 @@ const ARTWORKS = [
     "series": "Transpositions",
     "width": 15.0,
     "height": 20.0,
-    "figmaNode": "1294:63734"
+    "figmaNode": "1314:79057"
   },
   {
     "slug": "alternating-fragments",
@@ -34,7 +34,7 @@ const ARTWORKS = [
     "series": "",
     "width": 15.0,
     "height": 20.0,
-    "figmaNode": "1294:63747"
+    "figmaNode": "1314:79070"
   },
   {
     "slug": "an",
@@ -43,7 +43,7 @@ const ARTWORKS = [
     "series": "Syncategoremata",
     "width": 15.0,
     "height": 20.0,
-    "figmaNode": "1294:63760"
+    "figmaNode": "1314:79083"
   },
   {
     "slug": "an-ambiguous-definition",
@@ -52,7 +52,7 @@ const ARTWORKS = [
     "series": "Transpositions",
     "width": 15.0,
     "height": 20.0,
-    "figmaNode": "1294:63773"
+    "figmaNode": "1314:79096"
   },
   {
     "slug": "angle-of-interpretation",
@@ -61,7 +61,7 @@ const ARTWORKS = [
     "series": "",
     "width": 15.0,
     "height": 20.0,
-    "figmaNode": "1294:63786"
+    "figmaNode": "1314:79109"
   },
   {
     "slug": "aonach-dearg",
@@ -70,7 +70,7 @@ const ARTWORKS = [
     "series": "Dearga",
     "width": 15.0,
     "height": 20.0,
-    "figmaNode": "1294:63799"
+    "figmaNode": "1314:79122"
   },
   {
     "slug": "archipelago",
@@ -79,7 +79,7 @@ const ARTWORKS = [
     "series": "",
     "width": 15.0,
     "height": 20.0,
-    "figmaNode": "1294:63812"
+    "figmaNode": "1314:79135"
   },
   {
     "slug": "barr-dearg",
@@ -88,7 +88,7 @@ const ARTWORKS = [
     "series": "Dearga",
     "width": 15.0,
     "height": 20.0,
-    "figmaNode": "1294:63825"
+    "figmaNode": "1314:79148"
   },
   {
     "slug": "beinn-dearg",
@@ -97,7 +97,7 @@ const ARTWORKS = [
     "series": "Dearga",
     "width": 15.0,
     "height": 20.0,
-    "figmaNode": "1294:63838"
+    "figmaNode": "1314:79161"
   },
   {
     "slug": "bombardment-atomique",
@@ -106,7 +106,7 @@ const ARTWORKS = [
     "series": "",
     "width": 15.0,
     "height": 20.0,
-    "figmaNode": "1294:63851"
+    "figmaNode": "1314:79174"
   },
   {
     "slug": "brae-dearg",
@@ -115,7 +115,7 @@ const ARTWORKS = [
     "series": "Dearga",
     "width": 15.0,
     "height": 20.0,
-    "figmaNode": "1294:63864"
+    "figmaNode": "1314:79187"
   },
   {
     "slug": "bridges-towards-a-past",
@@ -124,7 +124,7 @@ const ARTWORKS = [
     "series": "Transpositions",
     "width": 15.0,
     "height": 20.0,
-    "figmaNode": "1294:63877"
+    "figmaNode": "1314:79200"
   },
   {
     "slug": "by",
@@ -133,7 +133,7 @@ const ARTWORKS = [
     "series": "Syncategoremata",
     "width": 15.0,
     "height": 20.0,
-    "figmaNode": "1294:63890"
+    "figmaNode": "1314:79213"
   },
   {
     "slug": "by-by",
@@ -142,7 +142,7 @@ const ARTWORKS = [
     "series": "Syncategoremata",
     "width": 15.0,
     "height": 20.0,
-    "figmaNode": "1294:63902"
+    "figmaNode": "1314:79225"
   },
   {
     "slug": "came-went",
@@ -151,7 +151,7 @@ const ARTWORKS = [
     "series": "",
     "width": 15.0,
     "height": 20.0,
-    "figmaNode": "1294:63914"
+    "figmaNode": "1314:79237"
   },
   {
     "slug": "casualties-of-sound",
@@ -160,7 +160,7 @@ const ARTWORKS = [
     "series": "Transpositions",
     "width": 15.0,
     "height": 20.0,
-    "figmaNode": "1294:63926"
+    "figmaNode": "1314:79249"
   },
   {
     "slug": "cleit-dearg",
@@ -169,7 +169,7 @@ const ARTWORKS = [
     "series": "Dearga",
     "width": 15.0,
     "height": 20.0,
-    "figmaNode": "1294:63938"
+    "figmaNode": "1314:79261"
   },
   {
     "slug": "climest",
@@ -178,7 +178,7 @@ const ARTWORKS = [
     "series": "",
     "width": 15.0,
     "height": 20.0,
-    "figmaNode": "1294:63950"
+    "figmaNode": "1314:79273"
   },
   {
     "slug": "close-contact",
@@ -187,7 +187,7 @@ const ARTWORKS = [
     "series": "Pas de Deux",
     "width": 15.0,
     "height": 20.0,
-    "figmaNode": "1294:63962"
+    "figmaNode": "1314:79285"
   },
   {
     "slug": "coincidence",
@@ -196,7 +196,7 @@ const ARTWORKS = [
     "series": "",
     "width": 15.0,
     "height": 20.0,
-    "figmaNode": "1294:63974"
+    "figmaNode": "1314:79297"
   },
   {
     "slug": "concurrence",
@@ -205,7 +205,7 @@ const ARTWORKS = [
     "series": "",
     "width": 15.0,
     "height": 20.0,
-    "figmaNode": "1294:63986"
+    "figmaNode": "1314:79309"
   },
   {
     "slug": "conversation-with-kelly",
@@ -214,7 +214,7 @@ const ARTWORKS = [
     "series": "",
     "width": 15.0,
     "height": 20.0,
-    "figmaNode": "1294:63998"
+    "figmaNode": "1314:79321"
   },
   {
     "slug": "counter",
@@ -223,7 +223,7 @@ const ARTWORKS = [
     "series": "Pas de Deux",
     "width": 15.0,
     "height": 20.0,
-    "figmaNode": "1294:64010"
+    "figmaNode": "1314:79333"
   },
   {
     "slug": "covers",
@@ -232,7 +232,7 @@ const ARTWORKS = [
     "series": "",
     "width": 15.0,
     "height": 20.0,
-    "figmaNode": "1294:64022"
+    "figmaNode": "1314:79345"
   },
   {
     "slug": "disinformality",
@@ -241,7 +241,7 @@ const ARTWORKS = [
     "series": "",
     "width": 15.0,
     "height": 20.0,
-    "figmaNode": "1294:64034"
+    "figmaNode": "1314:79357"
   },
   {
     "slug": "echo",
@@ -250,7 +250,7 @@ const ARTWORKS = [
     "series": "Pas de Deux",
     "width": 15.0,
     "height": 20.0,
-    "figmaNode": "1294:64046"
+    "figmaNode": "1314:79369"
   },
   {
     "slug": "elementary-bias",
@@ -259,7 +259,7 @@ const ARTWORKS = [
     "series": "Transpositions",
     "width": 15.0,
     "height": 20.0,
-    "figmaNode": "1294:64058"
+    "figmaNode": "1314:79381"
   },
   {
     "slug": "english-8-ball",
@@ -268,7 +268,7 @@ const ARTWORKS = [
     "series": "",
     "width": 15.0,
     "height": 20.0,
-    "figmaNode": "1294:64070"
+    "figmaNode": "1314:79393"
   },
   {
     "slug": "extrovert-library-i",
@@ -277,7 +277,7 @@ const ARTWORKS = [
     "series": "",
     "width": 15.0,
     "height": 20.0,
-    "figmaNode": "1294:64082"
+    "figmaNode": "1314:79405"
   },
   {
     "slug": "extrovert-library-ii",
@@ -286,7 +286,7 @@ const ARTWORKS = [
     "series": "",
     "width": 15.0,
     "height": 20.0,
-    "figmaNode": "1294:64094"
+    "figmaNode": "1314:79417"
   },
   {
     "slug": "feeling-and-deed",
@@ -295,7 +295,7 @@ const ARTWORKS = [
     "series": "Pas de Deux",
     "width": 15.0,
     "height": 20.0,
-    "figmaNode": "1294:64106"
+    "figmaNode": "1314:79429"
   },
   {
     "slug": "flash-delay",
@@ -304,7 +304,7 @@ const ARTWORKS = [
     "series": "Transpositions",
     "width": 15.0,
     "height": 20.0,
-    "figmaNode": "1294:64118"
+    "figmaNode": "1314:79441"
   },
   {
     "slug": "fractures-or-faults",
@@ -313,7 +313,7 @@ const ARTWORKS = [
     "series": "",
     "width": 15.0,
     "height": 20.0,
-    "figmaNode": "1294:64130"
+    "figmaNode": "1314:79453"
   },
   {
     "slug": "foreren",
@@ -322,7 +322,7 @@ const ARTWORKS = [
     "series": "",
     "width": 15.0,
     "height": 20.0,
-    "figmaNode": "1294:64142"
+    "figmaNode": "1314:79465"
   },
   {
     "slug": "gift-of-the-manufacturer",
@@ -331,7 +331,7 @@ const ARTWORKS = [
     "series": "",
     "width": 15.0,
     "height": 20.0,
-    "figmaNode": "1294:64154"
+    "figmaNode": "1314:79477"
   },
   {
     "slug": "impulses-and-themes",
@@ -340,7 +340,7 @@ const ARTWORKS = [
     "series": "Transpositions",
     "width": 15.0,
     "height": 20.0,
-    "figmaNode": "1294:64166"
+    "figmaNode": "1314:79489"
   },
   {
     "slug": "island",
@@ -349,7 +349,7 @@ const ARTWORKS = [
     "series": "",
     "width": 15.0,
     "height": 20.0,
-    "figmaNode": "1294:64178"
+    "figmaNode": "1314:79501"
   },
   {
     "slug": "lane-discipline",
@@ -358,7 +358,7 @@ const ARTWORKS = [
     "series": "Transpositions",
     "width": 15.0,
     "height": 20.0,
-    "figmaNode": "1294:64190"
+    "figmaNode": "1314:79513"
   },
   {
     "slug": "mask",
@@ -367,7 +367,7 @@ const ARTWORKS = [
     "series": "Pas de Deux",
     "width": 15.0,
     "height": 20.0,
-    "figmaNode": "1294:64202"
+    "figmaNode": "1314:79525"
   },
   {
     "slug": "mirror-movements-exposure-control",
@@ -376,7 +376,7 @@ const ARTWORKS = [
     "series": "",
     "width": 15.0,
     "height": 20.0,
-    "figmaNode": "1294:64214"
+    "figmaNode": "1314:79537"
   },
   {
     "slug": "modern-tenor-i",
@@ -385,7 +385,7 @@ const ARTWORKS = [
     "series": "",
     "width": 15.0,
     "height": 20.0,
-    "figmaNode": "1294:64226"
+    "figmaNode": "1314:79549"
   },
   {
     "slug": "modern-tenor-ii",
@@ -394,7 +394,7 @@ const ARTWORKS = [
     "series": "",
     "width": 15.0,
     "height": 20.0,
-    "figmaNode": "1294:64238"
+    "figmaNode": "1314:79561"
   },
   {
     "slug": "motor-company",
@@ -403,7 +403,7 @@ const ARTWORKS = [
     "series": "Transpositions",
     "width": 15.0,
     "height": 20.0,
-    "figmaNode": "1294:64250"
+    "figmaNode": "1314:79573"
   },
   {
     "slug": "movement-system",
@@ -412,7 +412,7 @@ const ARTWORKS = [
     "series": "Transpositions",
     "width": 15.0,
     "height": 20.0,
-    "figmaNode": "1294:64262"
+    "figmaNode": "1314:79585"
   },
   {
     "slug": "navigations-i",
@@ -421,7 +421,7 @@ const ARTWORKS = [
     "series": "",
     "width": 15.0,
     "height": 20.0,
-    "figmaNode": "1294:64274"
+    "figmaNode": "1314:79597"
   },
   {
     "slug": "oh-boy",
@@ -430,7 +430,7 @@ const ARTWORKS = [
     "series": "",
     "width": 15.0,
     "height": 20.0,
-    "figmaNode": "1294:64286"
+    "figmaNode": "1314:79609"
   },
   {
     "slug": "oyster",
@@ -439,7 +439,7 @@ const ARTWORKS = [
     "series": "",
     "width": 15.0,
     "height": 20.0,
-    "figmaNode": "1294:64298"
+    "figmaNode": "1314:79621"
   },
   {
     "slug": "paradigmatic",
@@ -448,7 +448,7 @@ const ARTWORKS = [
     "series": "",
     "width": 15.0,
     "height": 20.0,
-    "figmaNode": "1294:64310"
+    "figmaNode": "1314:79633"
   },
   {
     "slug": "pedigree",
@@ -457,7 +457,7 @@ const ARTWORKS = [
     "series": "",
     "width": 15.0,
     "height": 20.0,
-    "figmaNode": "1294:64322"
+    "figmaNode": "1314:79645"
   },
   {
     "slug": "peninsula",
@@ -466,7 +466,7 @@ const ARTWORKS = [
     "series": "",
     "width": 15.0,
     "height": 20.0,
-    "figmaNode": "1294:64334"
+    "figmaNode": "1314:79657"
   },
   {
     "slug": "practice",
@@ -475,7 +475,7 @@ const ARTWORKS = [
     "series": "",
     "width": 15.0,
     "height": 20.0,
-    "figmaNode": "1294:64346"
+    "figmaNode": "1314:79669"
   },
   {
     "slug": "problem-26",
@@ -484,7 +484,7 @@ const ARTWORKS = [
     "series": "",
     "width": 15.0,
     "height": 20.0,
-    "figmaNode": "1294:64358"
+    "figmaNode": "1314:79681"
   },
   {
     "slug": "reflect",
@@ -493,7 +493,7 @@ const ARTWORKS = [
     "series": "Pas de Deux",
     "width": 15.0,
     "height": 20.0,
-    "figmaNode": "1294:64370"
+    "figmaNode": "1314:79693"
   },
   {
     "slug": "sea-change",
@@ -502,7 +502,7 @@ const ARTWORKS = [
     "series": "",
     "width": 15.0,
     "height": 20.0,
-    "figmaNode": "1294:64382"
+    "figmaNode": "1314:79705"
   },
   {
     "slug": "seven-percent",
@@ -511,7 +511,7 @@ const ARTWORKS = [
     "series": "",
     "width": 15.0,
     "height": 20.0,
-    "figmaNode": "1294:64394"
+    "figmaNode": "1314:79717"
   },
   {
     "slug": "several-ascents",
@@ -520,7 +520,7 @@ const ARTWORKS = [
     "series": "",
     "width": 15.0,
     "height": 20.0,
-    "figmaNode": "1294:64406"
+    "figmaNode": "1314:79729"
   },
   {
     "slug": "shadow",
@@ -529,7 +529,7 @@ const ARTWORKS = [
     "series": "Pas de Deux",
     "width": 15.0,
     "height": 20.0,
-    "figmaNode": "1294:64418"
+    "figmaNode": "1314:79741"
   },
   {
     "slug": "shroud",
@@ -538,7 +538,7 @@ const ARTWORKS = [
     "series": "Pas de Deux",
     "width": 15.0,
     "height": 20.0,
-    "figmaNode": "1294:64430"
+    "figmaNode": "1314:79753"
   },
   {
     "slug": "silver-brush",
@@ -547,7 +547,7 @@ const ARTWORKS = [
     "series": "Transpositions",
     "width": 15.0,
     "height": 20.0,
-    "figmaNode": "1294:64442"
+    "figmaNode": "1314:79765"
   },
   {
     "slug": "sketchbook-2024",
@@ -556,7 +556,7 @@ const ARTWORKS = [
     "series": "Sketchbooks",
     "width": 15.0,
     "height": 20.0,
-    "figmaNode": "1294:64454"
+    "figmaNode": "1314:79777"
   },
   {
     "slug": "span",
@@ -565,7 +565,7 @@ const ARTWORKS = [
     "series": "",
     "width": 15.0,
     "height": 20.0,
-    "figmaNode": "1294:64466"
+    "figmaNode": "1314:79789"
   },
   {
     "slug": "sron-dearg",
@@ -574,7 +574,7 @@ const ARTWORKS = [
     "series": "Dearga",
     "width": 15.0,
     "height": 20.0,
-    "figmaNode": "1294:64478"
+    "figmaNode": "1314:79801"
   },
   {
     "slug": "tentative-social-contact",
@@ -583,7 +583,7 @@ const ARTWORKS = [
     "series": "Transpositions",
     "width": 15.0,
     "height": 20.0,
-    "figmaNode": "1294:64490"
+    "figmaNode": "1314:79813"
   },
   {
     "slug": "the-cult-extends",
@@ -592,7 +592,7 @@ const ARTWORKS = [
     "series": "Transpositions",
     "width": 15.0,
     "height": 20.0,
-    "figmaNode": "1294:64502"
+    "figmaNode": "1314:79825"
   },
   {
     "slug": "the-interview",
@@ -601,7 +601,7 @@ const ARTWORKS = [
     "series": "Transpositions",
     "width": 15.0,
     "height": 20.0,
-    "figmaNode": "1294:64514"
+    "figmaNode": "1314:79837"
   },
   {
     "slug": "things-to-come",
@@ -610,7 +610,7 @@ const ARTWORKS = [
     "series": "Transpositions",
     "width": 15.0,
     "height": 20.0,
-    "figmaNode": "1294:64526"
+    "figmaNode": "1314:79849"
   },
   {
     "slug": "trace",
@@ -619,7 +619,7 @@ const ARTWORKS = [
     "series": "Pas de Deux",
     "width": 15.0,
     "height": 20.0,
-    "figmaNode": "1294:64538"
+    "figmaNode": "1314:79861"
   },
   {
     "slug": "weave",
@@ -628,7 +628,7 @@ const ARTWORKS = [
     "series": "Pas de Deux",
     "width": 15.0,
     "height": 20.0,
-    "figmaNode": "1294:64550"
+    "figmaNode": "1314:79873"
   },
   {
     "slug": "yet-today",
@@ -637,6 +637,6 @@ const ARTWORKS = [
     "series": "",
     "width": 15.0,
     "height": 20.0,
-    "figmaNode": "1294:64562"
+    "figmaNode": "1314:79885"
   }
 ];
