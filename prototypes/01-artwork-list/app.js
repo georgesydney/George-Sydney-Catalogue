@@ -3,6 +3,8 @@
   const previewEl = document.getElementById('preview');
   const layers = [...previewEl.querySelectorAll('.preview-layer')];
   const headers = [...document.querySelectorAll('.list-heading .col')];
+  const sortSelect = document.getElementById('sort-select');
+  const sortLabel = document.getElementById('sort-label');
 
   const collator = new Intl.Collator('en', { sensitivity: 'base', numeric: true });
   // Bump when images are re-exported, so browsers don't reuse stale copies.
@@ -42,13 +44,14 @@
       li.dataset.slug = a.slug;
       li.innerHTML = `
         <span class="lead">
-          <span class="thumb"><img src="${thumb(a)}" alt="" loading="lazy" decoding="async"></span>
+          <span class="thumb"><img src="${thumb(a)}" srcset="${thumb(a)} 120w, ${full(a)} 2048w" sizes="(max-width: 767px) 100px, 60px" alt="" loading="lazy" decoding="async"></span>
           <span class="cell cell-title"></span>
         </span>
         <span class="cell cell-year">${a.year}</span>
         <span class="cell cell-series"></span>
         <span class="cell cell-width">${a.width} cm</span>
-        <span class="cell cell-height">${a.height} cm</span>`;
+        <span class="cell cell-height">${a.height} cm</span>
+        <span class="cell cell-dims">${a.width} × ${a.height} cm</span>`;
       li.querySelector('.cell-title').textContent = a.title;
       li.querySelector('.cell-series').textContent = a.series || '';
       frag.append(li);
@@ -62,6 +65,9 @@
       h.classList.toggle('is-desc', on && sort.dir === 'desc');
       h.setAttribute('aria-sort', on ? (sort.dir === 'asc' ? 'ascending' : 'descending') : 'none');
     }
+
+    sortSelect.value = `${sort.key}:${sort.dir}`;
+    sortLabel.textContent = sortSelect.selectedOptions[0].textContent;
   }
 
   for (const h of headers) {
@@ -75,7 +81,18 @@
     });
   }
 
+  sortSelect.addEventListener('change', () => {
+    const [key, dir] = sortSelect.value.split(':');
+    sort = { key, dir };
+    render();
+  });
+
   /* ---------- Hover preview ---------- */
+
+  // Only where there is a real hover and room for it: not on the small layout
+  // or touch screens, where a tap would otherwise flash the preview.
+  const canPreview = matchMedia('(min-width: 768px) and (hover: hover)');
+  canPreview.addEventListener('change', () => { if (!canPreview.matches) hide(); });
 
   const bySlug = new Map(ARTWORKS.map((a) => [a.slug, a]));
   const decoded = new Map(); // slug -> Promise of a decoded image
@@ -135,7 +152,7 @@
 
   listEl.addEventListener('pointerover', (e) => {
     const row = e.target.closest('.row');
-    if (row) show(row.dataset.slug);
+    if (row && canPreview.matches) show(row.dataset.slug);
   });
   listEl.addEventListener('pointerleave', hide);
 
@@ -191,7 +208,7 @@
     if (!pointer) return;
     const el = document.elementFromPoint(pointer.x, pointer.y);
     const row = el && el.closest('.row');
-    row ? show(row.dataset.slug) : hide();
+    row && canPreview.matches ? show(row.dataset.slug) : hide();
   }
   addEventListener('scroll', () => requestAnimationFrame(syncHoverToPointer), { passive: true });
 
@@ -201,6 +218,7 @@
 
   // Warm every large image once the page has settled, so hovers are instant.
   addEventListener('load', () => {
+    if (!canPreview.matches) return;
     const queue = ARTWORKS.map((a) => a.slug);
     const next = () => { const s = queue.shift(); if (s) load(s).then(next); };
     for (let i = 0; i < 6; i++) next();
