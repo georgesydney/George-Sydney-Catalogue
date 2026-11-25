@@ -6,7 +6,7 @@
   <title>All works — George Sydney</title>
   <link rel="preload" href="fonts/test-signifier-light.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="fonts/SuisseIntlMono-Regular.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="styles.css?v=8">
+  <link rel="stylesheet" href="styles.css?v=11">
 </head>
 <body>
   <header class="page-title">
@@ -49,7 +49,14 @@
     <img class="icon-menu" src="assets/icon-menu.svg" alt="" width="32" height="32">
   </div>
 
-  <script src="artworks.js?v=8"></script>
-  <script src="app.js?v=8"></script>
+  <!-- Prototype control: switch how the hover preview appears (or press P) -->
+  <div class="preview-switch" role="group" aria-label="Hover preview">
+    <span class="switch-label">Preview</span>
+    <button type="button" data-mode="centre" aria-pressed="true"><span class="bracket">[</span>Centre<span class="bracket">]</span></button>
+    <button type="button" data-mode="cursor" aria-pressed="false"><span class="bracket">[</span>Cursor<span class="bracket">]</span></button>
+  </div>
+
+  <script src="artworks.js?v=11"></script>
+  <script src="app.js?v=11"></script>
 </body>
 </html>

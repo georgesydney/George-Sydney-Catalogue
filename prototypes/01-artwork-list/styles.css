@@ -37,6 +37,7 @@
   --c-thumb: 60px;
 
   --quick: 50ms; /* Figma motion token */
+  --preview-cursor-size: 400px;
 
   /* Preview box fills the viewport height, stopping 16px above the nav
      (nav is 64px tall + 32px from the bottom = 96px), with the same margin
@@ -135,7 +136,8 @@ body {
 }
 
 .row {
-  transition: opacity var(--quick) linear;
+  position: relative;
+  isolation: isolate;
   display: grid;
   grid-template-columns: var(--grid);
   column-gap: var(--gutter);
@@ -145,8 +147,19 @@ body {
   cursor: pointer;
 }
 
-/* While a row is hovered, its siblings dim */
-.list.has-active .row:not(.is-active) { opacity: 0.65; }
+/* Hovered row: a Trace glass fill with a small radius, behind the 60px row
+   (inset by the half-gap padding so it matches the Figma row exactly) */
+.row::before {
+  content: "";
+  position: absolute;
+  inset: calc(var(--3x) / 2) 0;
+  z-index: -1;
+  border-radius: var(--1x);
+  background: var(--trace-glass);
+  opacity: 0;
+  transition: opacity var(--quick) linear;
+}
+.row.is-active::before { opacity: 1; }
 
 /* Large / Body L */
 .cell {
@@ -189,6 +202,17 @@ body {
   width: 100%;
   height: 100%;
   opacity: 0; /* animated in app.js using the Figma motion tokens */
+}
+
+/* Cursor mode: a fixed 400px box beside the pointer (--x/--y set in app.js).
+   In Figma its top-left meets the top-right of the 40px cursor box; the hand's
+   fingertip (the real hotspot) sits at 18,12 in that box, hence +22px / -12px. */
+[data-preview="cursor"] .preview {
+  left: 0;
+  top: 0;
+  width: var(--preview-cursor-size);
+  height: var(--preview-cursor-size);
+  transform: translate(calc(var(--x, -999px) + 22px), calc(var(--y, -999px) - 12px));
 }
 
 /* Navigation */
@@ -246,3 +270,39 @@ body {
   backdrop-filter: blur(20px);
 }
 .icon-menu { display: block; width: 32px; height: 32px; }
+
+/* Prototype control: preview mode switch, bottom left, styled like the nav */
+.preview-switch {
+  position: fixed;
+  z-index: 4;
+  left: var(--8x);
+  bottom: var(--8x);
+  height: 64px;
+  display: flex;
+  align-items: center;
+  gap: var(--2x);
+  padding: 0 var(--6x);
+  border-radius: var(--1x);
+  background: var(--trace-glass);
+  -webkit-backdrop-filter: blur(20px);
+  backdrop-filter: blur(20px);
+  font-size: 18px;
+  line-height: var(--6x);
+}
+.switch-label {
+  margin-right: var(--2x);
+  font-family: var(--mono);
+  font-size: 9px;
+  line-height: var(--3x);
+  letter-spacing: 0.36px;
+  text-transform: uppercase;
+}
+.preview-switch button {
+  all: unset;
+  cursor: pointer;
+  display: flex;
+  gap: var(--1x);
+}
+.preview-switch button:focus-visible { outline: 1px solid var(--graphite); outline-offset: 4px; }
+.preview-switch .bracket { opacity: 0; }
+.preview-switch [aria-pressed="true"] .bracket { opacity: 1; }
