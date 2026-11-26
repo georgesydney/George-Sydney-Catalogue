@@ -110,22 +110,34 @@
   let current = null; // slug whose image is shown (or requested)
   let front = 0;      // index of the visible layer
 
+  // The preview is for scanning: it shows as the pointer runs down the list,
+  // then fades away once the pointer has stayed on one row for this long,
+  // leaving the row's details clear to read. Moving to another row brings it
+  // back.
+  const PREVIEW_HOLD = 2000;
+  let holdTimer = 0;
+  let expired = false; // the hold has run out for the current row
+
   // The hovered row gets a fill (see .row.is-active).
   function markActive(slug) {
     for (const row of listEl.children) row.classList.toggle('is-active', row.dataset.slug === slug);
   }
 
-  // Anywhere on a row gives it the hover fill, but the image preview shows
-  // only over the image and title (the row's left half, .lead). Over the
-  // series cell the name also underlines as a link (CSS).
+  // Anywhere on a row gives it the hover fill and the image preview (a click
+  // opens that work), except the series name, which goes to the series page:
+  // over it the name underlines as a link (CSS) and the image hides.
   function hover(target) {
     const row = target && target.closest('.row');
     if (!row || !canPreview.matches) return hide();
     if (row.dataset.slug !== active) {
       active = row.dataset.slug;
       markActive(active);
+      expired = false;
+      clearTimeout(holdTimer);
+      holdTimer = setTimeout(() => { expired = true; hideImage(true); }, PREVIEW_HOLD);
     }
-    target.closest('.lead') ? show(active) : hideImage();
+    const overSeries = target.closest('.series-link:not(:empty)');
+    expired || overSeries ? hideImage() : show(active);
   }
 
   async function show(slug) {
@@ -142,12 +154,14 @@
     front = 1 - front;
   }
 
-  function hideImage() {
+  // `slow`: the timed fade after the hold, gentler than the quick swap.
+  function hideImage(slow = false) {
     current = null;
-    layers.forEach(leave);
+    layers.forEach((el) => (slow ? fadeAway(el) : leave(el)));
   }
 
   function hide() {
+    clearTimeout(holdTimer);
     active = null;
     markActive(null);
     hideImage();
@@ -159,14 +173,16 @@
   const EASE = { linear: 'linear', easeOut: 'cubic-bezier(0, 0.4, 0.4, 1)' };
 
   // Image in and out: a quick (50ms) linear dissolve, from wherever it is.
-  function fade(el, to) {
+  function fade(el, to, duration = DURATION.quick, easing = EASE.linear) {
     const from = +getComputedStyle(el).opacity;
     if (from === to) return;
     el.getAnimations().forEach((a) => a.cancel());
-    el.animate({ opacity: [from, to] }, { duration: DURATION.quick, easing: EASE.linear, fill: 'forwards' });
+    el.animate({ opacity: [from, to] }, { duration, easing, fill: 'forwards' });
   }
   const enter = (el) => fade(el, 1);
   const leave = (el) => fade(el, 0);
+  // After the hold: a long (400ms) ease-out, so it settles away rather than blinks.
+  const fadeAway = (el) => fade(el, 0, DURATION.long, EASE.easeOut);
 
   listEl.addEventListener('pointerover', (e) => hover(e.target));
   listEl.addEventListener('pointerleave', hide);

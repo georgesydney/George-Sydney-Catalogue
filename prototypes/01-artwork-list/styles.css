@@ -174,15 +174,10 @@ body {
 }
 .cell-title { flex: 1 1 0; }
 
-/* Series cell: the hover area is the whole 60px-tall cell (as the Figma
-   frame), with the text still centred. Hovering it underlines the name in
-   Large / Body L link hover — 1px Graphite. */
-.cell-series {
-  align-self: stretch;
-  padding: 18px 0;
-}
+/* Series name: Large / Body L link hover — a 1px Graphite underline.
+   Hovering it also hides the image preview (see hover() in app.js). */
 @media (hover: hover) {
-  .cell-series:hover .series-link {
+  .series-link:hover {
     text-decoration: underline 1px var(--graphite);
   }
 }
@@ -402,7 +397,7 @@ body {
   }
   .cell-title { grid-row: 1; }
   .cell-year { grid-row: 2; }
-  .cell-series { grid-row: 3; align-self: auto; padding: 0; }
+  .cell-series { grid-row: 3; }
   .series-link:empty::before { content: "–"; }
   .cell-width, .cell-height { display: none; }
   .cell-dims { display: block; grid-row: 4; }
