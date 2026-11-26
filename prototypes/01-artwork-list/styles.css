@@ -43,7 +43,6 @@
   --row-gap: var(--2x);
 
   --quick: 50ms; /* Figma motion token */
-  --preview-cursor-size: 400px;
 
   /* Preview box fills the viewport height, stopping 16px above the nav
      (nav is 64px tall + 32px from the bottom = 96px), with the same margin
@@ -218,17 +217,6 @@ body {
   opacity: 0; /* animated in app.js using the Figma motion tokens */
 }
 
-/* Cursor mode: a fixed 400px box beside the pointer (--x/--y set in app.js).
-   In Figma its top-left meets the top-right of the 40px cursor box; the hand's
-   fingertip (the real hotspot) sits at 18,12 in that box, hence +22px / -12px. */
-[data-preview="cursor"] .preview {
-  left: 0;
-  top: 0;
-  width: var(--preview-cursor-size);
-  height: var(--preview-cursor-size);
-  transform: translate(calc(var(--x, -999px) + 22px), calc(var(--y, -999px) - 12px));
-}
-
 /* Navigation */
 .nav {
   position: fixed;
@@ -285,42 +273,6 @@ body {
 }
 .icon-menu { display: block; width: 32px; height: 32px; }
 
-/* Prototype control: preview mode switch, bottom left, styled like the nav */
-.preview-switch {
-  position: fixed;
-  z-index: 4;
-  left: var(--8x);
-  bottom: var(--8x);
-  height: 64px;
-  display: flex;
-  align-items: center;
-  gap: var(--2x);
-  padding: 0 var(--6x);
-  border-radius: var(--1x);
-  background: var(--trace-glass);
-  -webkit-backdrop-filter: blur(20px);
-  backdrop-filter: blur(20px);
-  font-size: 18px;
-  line-height: var(--6x);
-}
-.switch-label {
-  margin-right: var(--2x);
-  font-family: var(--mono);
-  font-size: 9px;
-  line-height: var(--3x);
-  letter-spacing: 0.36px;
-  text-transform: uppercase;
-}
-.preview-switch button {
-  all: unset;
-  cursor: pointer;
-  display: flex;
-  gap: var(--1x);
-}
-.preview-switch button:focus-visible { outline: 1px solid var(--graphite); outline-offset: 4px; }
-.preview-switch .bracket { opacity: 0; }
-.preview-switch [aria-pressed="true"] .bracket { opacity: 1; }
-
 /* Small-screen pieces, hidden on the large layout */
 .sort-control, .menu-button, .cell-dims { display: none; }
 
@@ -339,8 +291,7 @@ body {
   }
 
   .list-heading,
-  .preview,
-  .preview-switch { display: none; }
+  .preview { display: none; }
 
   /* Small / Label: "Title, Ascending" + chevron, a native select laid over it */
   .sort-control {

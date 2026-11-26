@@ -195,48 +195,8 @@
   let pointer = null;
   addEventListener('pointermove', (e) => {
     pointer = { x: e.clientX, y: e.clientY };
-    if (mode === 'cursor') followPointer();
   }, { passive: true });
   document.documentElement.addEventListener('pointerleave', () => { pointer = null; hide(); });
-
-  /* ---------- Preview mode: centred in the viewport, or 400px on the cursor ---------- */
-
-  const MODES = ['centre', 'cursor'];
-  const switchButtons = [...document.querySelectorAll('.preview-switch [data-mode]')];
-  let mode = 'centre';
-
-  let followQueued = false;
-  function followPointer() {
-    if (followQueued || !pointer) return;
-    followQueued = true;
-    requestAnimationFrame(() => {
-      followQueued = false;
-      if (!pointer) return;
-      previewEl.style.setProperty('--x', `${pointer.x}px`);
-      previewEl.style.setProperty('--y', `${pointer.y}px`);
-    });
-  }
-
-  function setMode(next) {
-    if (!MODES.includes(next)) return;
-    mode = next;
-    document.body.dataset.preview = mode;
-    for (const b of switchButtons) b.setAttribute('aria-pressed', String(b.dataset.mode === mode));
-    try { localStorage.setItem('previewMode', mode); } catch {}
-    followPointer();
-  }
-
-  for (const b of switchButtons) b.addEventListener('click', () => setMode(b.dataset.mode));
-  // "P" flips between the two, so you can compare without moving off the list.
-  addEventListener('keydown', (e) => {
-    if (e.key.toLowerCase() !== 'p' || e.metaKey || e.ctrlKey || e.altKey) return;
-    if (e.target instanceof Element && e.target.closest('input, textarea, [contenteditable]')) return;
-    setMode(mode === 'centre' ? 'cursor' : 'centre');
-  });
-
-  let saved = null;
-  try { saved = localStorage.getItem('previewMode'); } catch {}
-  setMode(new URLSearchParams(location.search).get('preview') || saved || 'centre');
 
   function syncHoverToPointer() {
     if (!pointer) return;
