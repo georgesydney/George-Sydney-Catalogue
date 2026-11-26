@@ -174,6 +174,19 @@ body {
 }
 .cell-title { flex: 1 1 0; }
 
+/* Series cell: the hover area is the whole 60px-tall cell (as the Figma
+   frame), with the text still centred. Hovering it underlines the name in
+   Large / Body L link hover — 1px Graphite. */
+.cell-series {
+  align-self: stretch;
+  padding: 18px 0;
+}
+@media (hover: hover) {
+  .cell-series:hover .series-link {
+    text-decoration: underline 1px var(--graphite);
+  }
+}
+
 /* Each image is a square render of its Figma box: the artwork already sits
    at its exact inset crop, keeping works proportional to each other. */
 .thumb {
@@ -389,8 +402,8 @@ body {
   }
   .cell-title { grid-row: 1; }
   .cell-year { grid-row: 2; }
-  .cell-series { grid-row: 3; }
-  .cell-series:empty::before { content: "–"; }
+  .cell-series { grid-row: 3; align-self: auto; padding: 0; }
+  .series-link:empty::before { content: "–"; }
   .cell-width, .cell-height { display: none; }
   .cell-dims { display: block; grid-row: 4; }
 

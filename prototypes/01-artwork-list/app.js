@@ -48,16 +48,16 @@
           <span class="cell cell-title"></span>
         </span>
         <span class="cell cell-year">${a.year}</span>
-        <span class="cell cell-series"></span>
+        <span class="cell cell-series"><span class="series-link"></span></span>
         <span class="cell cell-width">${a.width} cm</span>
         <span class="cell cell-height">${a.height} cm</span>
         <span class="cell cell-dims">${a.width} × ${a.height} cm</span>`;
       li.querySelector('.cell-title').textContent = a.title;
-      li.querySelector('.cell-series').textContent = a.series || '';
+      li.querySelector('.series-link').textContent = a.series || '';
       frag.append(li);
     }
     listEl.replaceChildren(frag);
-    markActive(current);
+    markActive(active);
 
     for (const h of headers) {
       const on = h.dataset.key === sort.key;
@@ -106,7 +106,8 @@
     return decoded.get(slug);
   }
 
-  let current = null; // slug being shown (or requested)
+  let active = null;  // slug of the hovered row
+  let current = null; // slug whose image is shown (or requested)
   let front = 0;      // index of the visible layer
 
   // The hovered row gets a fill (see .row.is-active).
@@ -114,10 +115,22 @@
     for (const row of listEl.children) row.classList.toggle('is-active', row.dataset.slug === slug);
   }
 
+  // Anywhere on a row gives it the hover fill, but the image preview shows
+  // only over the image and title (the row's left half, .lead). Over the
+  // series cell the name also underlines as a link (CSS).
+  function hover(target) {
+    const row = target && target.closest('.row');
+    if (!row || !canPreview.matches) return hide();
+    if (row.dataset.slug !== active) {
+      active = row.dataset.slug;
+      markActive(active);
+    }
+    target.closest('.lead') ? show(active) : hideImage();
+  }
+
   async function show(slug) {
     if (slug === current) return;
     current = slug;
-    markActive(slug);
     const src = await load(slug);
     if (current !== slug) return; // pointer moved on while decoding
 
@@ -129,10 +142,15 @@
     front = 1 - front;
   }
 
-  function hide() {
+  function hideImage() {
     current = null;
-    markActive(null);
     layers.forEach(leave);
+  }
+
+  function hide() {
+    active = null;
+    markActive(null);
+    hideImage();
   }
 
   /* ---------- Motion (Figma › Motion tokens) ---------- */
@@ -150,10 +168,7 @@
   const enter = (el) => fade(el, 1);
   const leave = (el) => fade(el, 0);
 
-  listEl.addEventListener('pointerover', (e) => {
-    const row = e.target.closest('.row');
-    if (row && canPreview.matches) show(row.dataset.slug);
-  });
+  listEl.addEventListener('pointerover', (e) => hover(e.target));
   listEl.addEventListener('pointerleave', hide);
 
   // Keep the preview in step with whatever is under a stationary pointer
@@ -206,9 +221,7 @@
 
   function syncHoverToPointer() {
     if (!pointer) return;
-    const el = document.elementFromPoint(pointer.x, pointer.y);
-    const row = el && el.closest('.row');
-    row && canPreview.matches ? show(row.dataset.slug) : hide();
+    hover(document.elementFromPoint(pointer.x, pointer.y));
   }
   addEventListener('scroll', () => requestAnimationFrame(syncHoverToPointer), { passive: true });
 
