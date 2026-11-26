@@ -16,7 +16,9 @@
 :root {
   --paper: #fdfcfc;
   --graphite: #242424;
-  --trace-glass: rgba(247, 245, 242, 0.7);
+  --trace: #f7f5f2;
+  /* Trace at 70%: the glass fill for the nav, buttons and hovered rows */
+  --trace-glass: color-mix(in srgb, var(--trace) 70%, transparent);
 
   --1x: 4px;
   --2x: 8px;
@@ -36,7 +38,9 @@
      At 1440px wide each column is 100px, matching Figma. */
   --grid: repeat(12, minmax(0, 1fr));
   --gutter: var(--4x);
-  --c-thumb: 60px;
+  --c-thumb: 64px;
+  --row-height: 64px;
+  --row-gap: var(--2x);
 
   --quick: 50ms; /* Figma motion token */
   --preview-cursor-size: 400px;
@@ -128,13 +132,13 @@ body {
 .col.is-desc .sort-arrow { transform: rotate(180deg); }
 
 /* List */
-/* Rows are 60px with 12px between them. The gap is split into each row's
-   own padding so the pointer never falls "between" rows and the preview
-   doesn't flicker when moving down the list. */
+/* Rows are 64px with 8px between them (Figma "Artwork list item"). The gap
+   is split into each row's own padding so the pointer never falls "between"
+   rows and the preview doesn't flicker when moving down the list. */
 .list {
   list-style: none;
   margin: 0;
-  padding: calc(var(--8x) - var(--3x) / 2) var(--8x) 0;
+  padding: calc(var(--8x) - var(--row-gap) / 2) var(--8x) 0;
 }
 
 .row {
@@ -144,17 +148,17 @@ body {
   grid-template-columns: var(--grid);
   column-gap: var(--gutter);
   align-items: center;
-  height: calc(60px + var(--3x));
-  padding: calc(var(--3x) / 2) 0;
+  height: calc(var(--row-height) + var(--row-gap));
+  padding: calc(var(--row-gap) / 2) 0;
   cursor: pointer;
 }
 
-/* Hovered row: a Trace glass fill with a small radius, behind the 60px row
+/* Hovered row: a Trace glass fill with a small radius, behind the 64px row
    (inset by the half-gap padding so it matches the Figma row exactly) */
 .row::before {
   content: "";
   position: absolute;
-  inset: calc(var(--3x) / 2) 0;
+  inset: calc(var(--row-gap) / 2) 0;
   z-index: -1;
   border-radius: var(--1x);
   background: var(--trace-glass);

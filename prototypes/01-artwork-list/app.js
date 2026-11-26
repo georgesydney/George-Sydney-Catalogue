@@ -10,6 +10,9 @@
   // Bump when images are re-exported, so browsers don't reuse stale copies.
   const IMAGE_VERSION = 3;
   const full = (a) => `images/${a.slug}.webp?v=${IMAGE_VERSION}`;
+  // Thumbnails are 120px, listed as 128w so 2x screens keep them for the
+  // 64px slot (a ~7% upscale) instead of jumping to the 2048px image.
+  // Re-export at 128px to make this exact.
   const thumb = (a) => `images/${a.slug}-thumb.webp?v=${IMAGE_VERSION}`;
 
   /* ---------- Sorting ---------- */
@@ -44,7 +47,7 @@
       li.dataset.slug = a.slug;
       li.innerHTML = `
         <span class="lead">
-          <span class="thumb"><img src="${thumb(a)}" srcset="${thumb(a)} 120w, ${full(a)} 2048w" sizes="(max-width: 767px) 100px, 60px" alt="" loading="lazy" decoding="async"></span>
+          <span class="thumb"><img src="${thumb(a)}" srcset="${thumb(a)} 128w, ${full(a)} 2048w" sizes="(max-width: 767px) 100px, 64px" alt="" loading="lazy" decoding="async"></span>
           <span class="cell cell-title"></span>
         </span>
         <span class="cell cell-year">${a.year}</span>
