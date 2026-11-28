@@ -2,7 +2,7 @@
 
 @font-face {
   font-family: "Signifier";
-  src: url("fonts/test-signifier-light.woff2") format("woff2");
+  src: url("fonts/signifier-light.woff2") format("woff2");
   font-weight: 300;
   font-display: block;
 }
@@ -169,7 +169,7 @@ body {
 /* Large / Body L */
 .cell {
   min-width: 0;
-  font-size: 18px;
+  font-size: 17px;
   line-height: var(--6x);
   white-space: nowrap;
   overflow: hidden;
@@ -247,7 +247,7 @@ body {
   display: flex;
   align-items: center;
   gap: var(--2x);
-  font-size: 18px;
+  font-size: 17px;
   line-height: var(--6x);
   white-space: nowrap;
 }
