@@ -1,76 +1,39 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" class="page-home">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>Index — George Sydney</title>
+  <title>George Sydney</title>
   <link rel="preload" href="fonts/signifier-light.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="fonts/SuisseIntlMono-Regular.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="styles.css?v=37">
+  <link rel="stylesheet" href="styles.css?v=39">
 </head>
 <body>
-  <!-- Index: an endless canvas of artwork tiles (default view) -->
-  <div class="view index-view" id="index-view" aria-label="Index of works" tabindex="-1">
+  <!-- Home: an endless canvas of artwork tiles -->
+  <script>if (location.hash === '#list') location.replace('works.html');</script>
+  <div class="index-view" id="index-view" aria-label="Artworks" tabindex="-1">
     <div class="canvas" id="canvas"></div>
   </div>
 
-  <!-- List: sortable table of works -->
-  <div class="view list-view" id="list-view">
-  <header class="page-title">
-    <h1>All works</h1>
-  </header>
-
-  <main class="artworks" aria-label="All works">
-    <div class="list-heading" role="row">
-      <span class="lead">
-        <span class="spacer" aria-hidden="true"></span>
-        <button class="col col-title" data-key="title" type="button">Title<img class="sort-arrow" src="assets/sort-arrow.svg" alt="" width="12" height="12"></button>
-      </span>
-      <button class="col col-year" data-key="year" type="button">Year<img class="sort-arrow" src="assets/sort-arrow.svg" alt="" width="12" height="12"></button>
-      <button class="col col-series" data-key="series" type="button">Series<img class="sort-arrow" src="assets/sort-arrow.svg" alt="" width="12" height="12"></button>
-      <button class="col col-width" data-key="width" type="button">Width<img class="sort-arrow" src="assets/sort-arrow.svg" alt="" width="12" height="12"></button>
-      <button class="col col-height" data-key="height" type="button">Height<img class="sort-arrow" src="assets/sort-arrow.svg" alt="" width="12" height="12"></button>
-    </div>
-    <!-- Small screens: three sort toggles in place of the column header -->
-    <div class="sort-options" role="group" aria-label="Sort works">
-      <button class="sort-option" data-key="title" type="button"><span class="sort-box" aria-hidden="true"></span>Title<img class="sort-chevron" src="assets/sort-chevron.svg" alt="" width="12" height="12"></button>
-      <button class="sort-option" data-key="year" type="button"><span class="sort-box" aria-hidden="true"></span>Year<img class="sort-chevron" src="assets/sort-chevron.svg" alt="" width="12" height="12"></button>
-      <button class="sort-option" data-key="series" type="button"><span class="sort-box" aria-hidden="true"></span>Series<img class="sort-chevron" src="assets/sort-chevron.svg" alt="" width="12" height="12"></button>
-    </div>
-    <ol class="list" id="list"></ol>
-  </main>
-  </div>
-
-  <!-- Large hover preview: sits above the list, below the nav and button -->
-  <div class="preview" id="preview" aria-hidden="true">
-    <img class="preview-layer" alt="">
-    <img class="preview-layer" alt="">
-  </div>
-
-  <nav class="nav" aria-label="Main">
+  <nav class="nav" id="nav" aria-label="Main">
     <div class="nav-bar">
-      <img class="wordmark" src="assets/george-sydney.svg" alt="George Sydney" width="127" height="10">
-      <ul class="pages">
-        <li class="link is-current"><span class="bracket">[</span><span>Index</span><span class="bracket">]</span></li>
-        <li class="link"><span class="bracket">[</span><span>Series</span><span class="bracket">]</span></li>
-        <li class="link"><span class="bracket">[</span><span>About</span><span class="bracket">]</span></li>
-        <li class="link"><span class="bracket">[</span><span>Contact</span><span class="bracket">]</span></li>
+      <a class="wordmark" href="index.html" aria-label="George Sydney, home"><img src="assets/george-sydney.svg" alt="" width="127" height="10"></a>
+      <ul class="pages" id="nav-pages">
+        <li><a class="link" href="works.html"><span class="bracket">[</span><span>Index</span><span class="bracket">]</span></a></li>
+        <li><a class="link"><span class="bracket">[</span><span>Series</span><span class="bracket">]</span></a></li>
+        <li><a class="link"><span class="bracket">[</span><span>About</span><span class="bracket">]</span></a></li>
+        <li><a class="link"><span class="bracket">[</span><span>Contact</span><span class="bracket">]</span></a></li>
       </ul>
-      <!-- Small screens: menu button (present only, not wired) -->
-      <span class="menu-button" aria-hidden="true">
-        <img src="assets/icon-hamburger.svg" alt="" width="32" height="32">
-      </span>
+      <!-- Small screens: opens the pages, and becomes a close button -->
+      <button class="menu-button" id="menu-button" type="button" aria-expanded="false" aria-controls="nav-pages" aria-label="Menu">
+        <span class="menu-line" aria-hidden="true"></span>
+        <span class="menu-line" aria-hidden="true"></span>
+      </button>
     </div>
   </nav>
 
-  <!-- Switches between the Index and the list. Shows the view it leads to. -->
-  <button class="view-button" id="view-button" type="button" aria-label="Show list">
-    <img class="view-icon icon-list" src="assets/icon-list.svg" alt="" width="32" height="32">
-    <img class="view-icon icon-grid" src="assets/icon-grid.svg" alt="" width="32" height="32">
-  </button>
-
   <script src="artworks.js?v=23"></script>
-  <script src="index.js?v=17"></script>
-  <script src="app.js?v=27"></script>
+  <script src="index.js?v=19"></script>
+  <script src="nav.js?v=1"></script>
 </body>
 </html>

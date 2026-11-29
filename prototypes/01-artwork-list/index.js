@@ -1,16 +1,13 @@
-// Index view: an endless canvas of artwork tiles, and the switch between it
-// and the list. Values from Figma: "View switcher" section, Index (1440) and
-// Small (393).
+// Home: an endless canvas of artwork tiles. Values from Figma: "View
+// switcher" section, Index (1440) and Small (393).
 (() => {
   const root = document.documentElement;
   const viewEl = document.getElementById('index-view');
   const canvasEl = document.getElementById('canvas');
-  const button = document.getElementById('view-button');
 
   /* ---------- Motion (Figma › Motion tokens) ---------- */
 
   const QUICK = 50;
-  const STANDARD = 200;
   const LONG = 400;
   const EASE_OUT = 'cubic-bezier(0, 0.4, 0.4, 1)';
   // ease-in-out: cubic-bezier(0.4, 0, 0.6, 1), also --ease-in-out in CSS.
@@ -149,7 +146,7 @@
   function stop() { cancelAnimationFrame(glide); glide = 0; tween = null; }
 
   viewEl.addEventListener('pointerdown', (e) => {
-    if (e.button !== 0 || !isIndex()) return;
+    if (e.button !== 0) return;
     stop();
     drag = { id: e.pointerId, sx: e.clientX, sy: e.clientY, lx: e.clientX, ly: e.clientY, moved: false, samples: [] };
     viewEl.setPointerCapture(e.pointerId);
@@ -207,7 +204,7 @@
   const KEYS = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] };
   addEventListener('keydown', (e) => {
     const dir = KEYS[e.key];
-    if (!dir || !isIndex() || drag || e.metaKey || e.ctrlKey || e.altKey) return;
+    if (!dir || drag || e.metaKey || e.ctrlKey || e.altKey) return;
     e.preventDefault();
     // Presses during a move add to where it is heading.
     const tx = (tween ? tween.tx : x) + dir[0] * pitch;
@@ -226,217 +223,36 @@
     glide = requestAnimationFrame(step);
   });
 
-  /* ---------- Switching views ---------- */
-
-  const TITLES = { index: 'Index — George Sydney', list: 'All works — George Sydney' };
-  const isIndex = () => root.dataset.view === 'index';
-
-  // The view switch itself, with no animation of its own.
-  function apply(view) {
-    root.dataset.view = view;
-    document.title = TITLES[view];
-    button.setAttribute('aria-label', view === 'index' ? 'Show list' : 'Show index');
-    if (view !== 'index') { stop(); drag = null; }
-    // The list's scrollbar (if any) goes, so the grid may be wider.
-    else if (pitch) { layout(); enter(); }
-    history.replaceState(null, '', `#${view}`);
-    dispatchEvent(new CustomEvent('viewchange', { detail: view }));
-  }
-
-  // Switching morphs every artwork between views: each tile moves and
-  // shrinks into its row's thumbnail, and back. Both are the same square
-  // image at the same crop, so only position and size change. To keep it
-  // calm, images start one after another, MORPH_STAGGER apart, from the
-  // middle of the window outwards; an image whose start or end is off
-  // screen only travels to (or from) just outside the nearest edge rather
-  // than all the way; and one off screen at both ends doesn't move. The
-  // rest of the page crossfades. Uses the View
-  // Transitions API, long and ease-in-out (see ::view-transition in
-  // styles.css); browsers without it, or with reduced motion preferred,
-  // keep the plain crossfade.
-  const MORPH_STAGGER = 20; // between 10ms (too busy) and quick 50ms (too slow)
-  let morphs = 0;
-  function setView(view) {
-    if (root.dataset.view === view) return;
-    if (SWITCH === 'load-in') {
-      // CSS does the crossfade; tiles arrive one by one on the way in.
-      apply(view);
-      if (view === 'index' && root.classList.contains('is-ready')) enterTiles();
-      return;
-    }
-    if (SWITCH === 'nudge') return nudge(view);
-    const canMorph = document.startViewTransition && !reduceMotion.matches
-      && root.classList.contains('is-ready');
-    if (!canMorph) return apply(view);
-
-    // The hidden view keeps its layout, so both can be measured now.
-    const from = images(root.dataset.view);
-    const to = images(view);
-    const w = viewW();
-    const h = viewH();
-    const seen = (r) => r.right > 0 && r.left < w && r.bottom > 0 && r.top < h;
-    const shared = [...from.keys()]
-      .filter((slug) => to.has(slug) && (seen(from.get(slug).rect) || seen(to.get(slug).rect)))
-      .sort((a, b) => from.get(a).d - from.get(b).d);
-    const name = (slug) => `art-${slug}`;
-    for (const slug of shared) from.get(slug).img.style.viewTransitionName = name(slug);
-
-    // The tiles arrive by the morph, so the entrance doesn't run as well.
-    if (view === 'index') entered = true;
-    const id = ++morphs;
-    root.classList.add('is-morphing');
-    const ends = new Map(); // slug -> rect in the new view
-    const transition = document.startViewTransition(() => {
-      for (const slug of shared) {
-        from.get(slug).img.style.viewTransitionName = '';
-        to.get(slug).img.style.viewTransitionName = name(slug);
-      }
-      apply(view);
-      for (const slug of shared) ends.set(slug, to.get(slug).img.getBoundingClientRect());
-    });
-    transition.ready.then(() => retime(shared, name, from, ends)).catch(() => {});
-    transition.finished.finally(() => {
-      for (const slug of shared) to.get(slug).img.style.viewTransitionName = '';
-      // A quick second switch starts a new morph; leave its state alone.
-      if (id === morphs) root.classList.remove('is-morphing');
-    });
-  }
-
-  // Adjust the browser's morph animations: give each artwork its place in
-  // the stagger, and pull off-screen starts and ends to just past the edge.
-  function retime(shared, name, from, ends) {
-    const bySlug = new Map();
-    for (const a of document.getAnimations()) {
-      const m = a.effect && a.effect.pseudoElement
-        && a.effect.pseudoElement.match(/^::view-transition-(group|old|new)\(art-(.+)\)$/);
-      if (!m) continue;
-      if (!bySlug.has(m[2])) bySlug.set(m[2], []);
-      bySlug.get(m[2]).push({ part: m[1], a });
-    }
-    const w = viewW();
-    const h = viewH();
-    shared.forEach((slug, i) => {
-      const parts = bySlug.get(slug);
-      if (!parts) return;
-      const group = parts.find((p) => p.part === 'group');
-      if (group) {
-        // The group's keyframes run from the old box to the new one, in the
-        // same coordinates as the page, offset by the snapshot origin.
-        const [first] = group.a.effect.getKeyframes();
-        const start = new DOMMatrix(first.transform);
-        const was = from.get(slug).rect;
-        const now = ends.get(slug);
-        const dx = start.e - was.left;
-        const dy = start.f - was.top;
-        const frame = (r, base) => {
-          const x = Math.min(Math.max(r.left, -r.width), w);
-          const y = Math.min(Math.max(r.top, -r.height), h);
-          const m = DOMMatrix.fromMatrix(base);
-          m.e = x + dx;
-          m.f = y + dy;
-          return { transform: m.toString(), width: `${r.width}px`, height: `${r.height}px` };
-        };
-        // Keep the browser's easing (ease-in-out, set on the first keyframe).
-        group.a.effect.setKeyframes([{ ...frame(was, start), easing: first.easing }, frame(now, start)]);
-      }
-      for (const { a } of parts) a.effect.updateTiming({ delay: i * MORPH_STAGGER, fill: 'both' });
-    });
-  }
-
-  // The nudge: a hint of the morph. The views crossfade (standard, 200ms;
-  // see styles.css) while each image on screen moves a short way toward
-  // its counterpart in the other view, at most NUDGE px: the outgoing one
-  // drifts toward where it's going and eases its size toward it (to 96%
-  // when shrinking, 104% when growing); the incoming one starts that far
-  // back toward where it came from, at the matching size, and settles into
-  // place. All standard and ease-out, at once, with no stagger. It animates
-  // the page itself, so it works without the View Transitions API.
-  const NUDGE = 24;
-  function nudge(view) {
-    if (reduceMotion.matches || !root.classList.contains('is-ready')) return apply(view);
-    // The hidden view keeps its layout, so both can be measured now.
-    const from = images(root.dataset.view);
-    const to = images(view);
-    if (view === 'index') entered = true; // no entrance on top of the nudge
-    apply(view);
-
-    const w = viewW();
-    const h = viewH();
-    const seen = (r) => r.right > 0 && r.left < w && r.bottom > 0 && r.top < h;
-    const timing = { duration: STANDARD, easing: EASE_OUT };
-    for (const [slug, a] of from) {
-      const b = to.get(slug);
-      if (!b || !(seen(a.rect) || seen(b.rect))) continue;
-      const vx = b.rect.left + b.rect.width / 2 - (a.rect.left + a.rect.width / 2);
-      const vy = b.rect.top + b.rect.height / 2 - (a.rect.top + a.rect.height / 2);
-      const len = Math.hypot(vx, vy);
-      const k = len ? Math.min(len, NUDGE) / len : 0;
-      const dx = vx * k;
-      const dy = vy * k;
-      const shrinking = b.rect.width < a.rect.width;
-      const out = `translate(${dx}px, ${dy}px) scale(${shrinking ? 0.96 : 1.04})`;
-      const back = `translate(${-dx}px, ${-dy}px) scale(${shrinking ? 1.04 : 0.96})`;
-      if (seen(a.rect)) {
-        // Held at the end until its view has faded, then let go (so the
-        // tile's own hover scale works again).
-        const anim = a.img.animate({ transform: ['none', out] }, { ...timing, fill: 'forwards' });
-        anim.finished.then(() => setTimeout(() => anim.cancel(), STANDARD)).catch(() => {});
-      }
-      if (seen(b.rect)) b.img.animate({ transform: [back, 'none'] }, timing);
-    }
-  }
-
-  // Each artwork's image in a view, with its box and distance from the
-  // middle of the window. The canvas repeats, so for each artwork take the
-  // copy nearest the middle.
-  function images(view) {
-    const w = viewW();
-    const h = viewH();
-    const found = new Map();
-    const els = view === 'index'
-      ? canvasEl.querySelectorAll('.tile')
-      : document.querySelectorAll('#list .row');
-    for (const el of els) {
-      const img = el.querySelector('img');
-      const rect = img.getBoundingClientRect();
-      const d = Math.hypot(rect.left + rect.width / 2 - w / 2, rect.top + rect.height / 2 - h / 2);
-      const seen = found.get(el.dataset.slug);
-      if (!seen || d < seen.d) found.set(el.dataset.slug, { img, rect, d });
-    }
-    return found;
-  }
-
-  const fromHash = () => (location.hash === '#list' ? 'list' : 'index');
-  button.addEventListener('click', () => setView(isIndex() ? 'list' : 'index'));
-  addEventListener('hashchange', () => setView(fromHash()));
-
   /* ---------- Entrance ---------- */
 
-  // The first time the Index is shown, its tiles on screen arrive one by
-  // one in a random order, a quick (50ms) apart: each moves down 16px and
-  // grows from 97% (long, ease-out) while fading in (long, linear). Tiles
+  // On arrival, the tiles on screen come in one by one in a random order,
+  // a quick (50ms) apart: each moves down 16px and grows from 97% (long,
+  // ease-out) while fading in (long, linear). Tiles
   // off screen are already in place. It waits for the images (up to a
   // moment) so tiles don't arrive empty.
-  //
-  // The switch between views has three versions, chosen in the URL:
-  //   (default)          the morph (see setView)
-  //   ?switch=load-in    to the Index, the tiles arrive as above, every time;
-  //                      to the list, a plain crossfade. Both views fade in
-  //                      and out quick (50ms) and linear, except the Index
-  //                      shows at once so its tiles can arrive.
-  //   ?switch=nudge      a short crossfade where images hint at the morph
-  //                      (see nudge).
-  const SWITCHES = ['morph', 'load-in', 'nudge'];
-  const asked = new URLSearchParams(location.search).get('switch');
-  const SWITCH = SWITCHES.includes(asked) ? asked : 'morph';
-  root.classList.add(`switch-${SWITCH}`);
+
   const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
   const DECODE_WAIT = 1500;
-  let entered = false;
 
-  function enter() {
-    if (entered) return;
-    if (isIndex()) { entered = true; enterTiles(); }
+  // The nav then rises into place from just below the window (its own
+  // height), x-long (1s) after the tiles start, long and ease-out (Figma:
+  // "Home load"). Only on arriving at the site: a reload shows it again,
+  // but coming back to home from another page leaves it where it is.
+  const X_LONG = 1000;
+  const navEl = document.getElementById('nav');
+  const visit = performance.getEntriesByType('navigation')[0];
+  const fromSite = document.referrer.startsWith(location.origin)
+    && !(visit && visit.type === 'reload');
+  const navEnters = !reduceMotion.matches && !fromSite;
+  if (navEnters) navEl.style.translate = '0 100%';
+
+  function enterNav() {
+    if (!navEnters) return;
+    navEl.animate(
+      { translate: ['0 100%', '0 0'] },
+      { duration: LONG, delay: X_LONG, easing: EASE_OUT, fill: 'backwards' },
+    );
+    navEl.style.translate = '';
   }
 
   function enterTiles() {
@@ -449,7 +265,7 @@
     for (const t of tiles) t.style.opacity = '0';
     const decoded = Promise.all(tiles.map((t) => t.firstElementChild.decode().catch(() => {})));
     const timeout = new Promise((r) => setTimeout(r, DECODE_WAIT));
-    Promise.race([decoded, timeout]).then(() => arrive(tiles));
+    Promise.race([decoded, timeout]).then(() => { arrive(tiles); enterNav(); });
   }
 
   function visible(els) {
@@ -476,17 +292,13 @@
 
   /* ---------- Go ---------- */
 
-  setView(fromHash());
   layout();
-  enter();
+  enterTiles();
   let resizeFrame = 0;
   addEventListener('resize', () => {
     cancelAnimationFrame(resizeFrame);
     resizeFrame = requestAnimationFrame(layout);
   });
-  // Turn transitions on only after the first view is painted, so the page
-  // doesn't fade in on load.
-  requestAnimationFrame(() => requestAnimationFrame(() => root.classList.add('is-ready')));
 
   /* ---------- Helpers ---------- */
 

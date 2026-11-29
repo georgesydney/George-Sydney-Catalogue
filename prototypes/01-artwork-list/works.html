@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en" class="page-works">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>All works — George Sydney</title>
+  <link rel="preload" href="fonts/signifier-light.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="fonts/SuisseIntlMono-Regular.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="styles.css?v=39">
+</head>
+<body>
+  <!-- Index: sortable list of all works -->
+  <header class="page-title">
+    <h1>All works</h1>
+  </header>
+
+  <main class="artworks" aria-label="All works">
+    <div class="list-heading" role="row">
+      <span class="lead">
+        <span class="spacer" aria-hidden="true"></span>
+        <button class="col col-title" data-key="title" type="button">Title<img class="sort-arrow" src="assets/sort-arrow.svg" alt="" width="12" height="12"></button>
+      </span>
+      <button class="col col-year" data-key="year" type="button">Year<img class="sort-arrow" src="assets/sort-arrow.svg" alt="" width="12" height="12"></button>
+      <button class="col col-series" data-key="series" type="button">Series<img class="sort-arrow" src="assets/sort-arrow.svg" alt="" width="12" height="12"></button>
+      <button class="col col-width" data-key="width" type="button">Width<img class="sort-arrow" src="assets/sort-arrow.svg" alt="" width="12" height="12"></button>
+      <button class="col col-height" data-key="height" type="button">Height<img class="sort-arrow" src="assets/sort-arrow.svg" alt="" width="12" height="12"></button>
+    </div>
+    <!-- Small screens: three sort toggles in place of the column header -->
+    <div class="sort-options" role="group" aria-label="Sort works">
+      <button class="sort-option" data-key="title" type="button"><span class="sort-box" aria-hidden="true"></span>Title<img class="sort-chevron" src="assets/sort-arrow.svg" alt="" width="12" height="12"></button>
+      <button class="sort-option" data-key="year" type="button"><span class="sort-box" aria-hidden="true"></span>Year<img class="sort-chevron" src="assets/sort-arrow.svg" alt="" width="12" height="12"></button>
+      <button class="sort-option" data-key="series" type="button"><span class="sort-box" aria-hidden="true"></span>Series<img class="sort-chevron" src="assets/sort-arrow.svg" alt="" width="12" height="12"></button>
+    </div>
+    <ol class="list" id="list"></ol>
+  </main>
+
+  <!-- Large hover preview: sits above the list, below the nav -->
+  <div class="preview" id="preview" aria-hidden="true">
+    <img class="preview-layer" alt="">
+    <img class="preview-layer" alt="">
+  </div>
+
+  <nav class="nav" id="nav" aria-label="Main">
+    <div class="nav-bar">
+      <a class="wordmark" href="index.html" aria-label="George Sydney, home"><img src="assets/george-sydney.svg" alt="" width="127" height="10"></a>
+      <ul class="pages" id="nav-pages">
+        <li><a class="link is-current" aria-current="page" href="works.html"><span class="bracket">[</span><span>Index</span><span class="bracket">]</span></a></li>
+        <li><a class="link"><span class="bracket">[</span><span>Series</span><span class="bracket">]</span></a></li>
+        <li><a class="link"><span class="bracket">[</span><span>About</span><span class="bracket">]</span></a></li>
+        <li><a class="link"><span class="bracket">[</span><span>Contact</span><span class="bracket">]</span></a></li>
+      </ul>
+      <!-- Small screens: opens the pages, and becomes a close button -->
+      <button class="menu-button" id="menu-button" type="button" aria-expanded="false" aria-controls="nav-pages" aria-label="Menu">
+        <span class="menu-line" aria-hidden="true"></span>
+        <span class="menu-line" aria-hidden="true"></span>
+      </button>
+    </div>
+  </nav>
+
+  <script src="artworks.js?v=23"></script>
+  <script src="app.js?v=28"></script>
+  <script src="nav.js?v=1"></script>
+</body>
+</html>

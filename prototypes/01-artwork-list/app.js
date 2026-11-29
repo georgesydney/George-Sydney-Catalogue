@@ -10,8 +10,8 @@
   const IMAGE_VERSION = 5;
   const full = (a) => `images/${a.slug}.webp?v=${IMAGE_VERSION}`;
   // Thumbnails are 128px, so 2x screens keep them for the 64px slot; the
-  // 96px slot on phones takes the 720px Index tile (same crop), which the
-  // Index has usually loaded already.
+  // 96px slot on phones takes the 720px home tile (same crop), which the
+  // home page has usually loaded already.
   const thumb = (a) => `images/${a.slug}-thumb.webp?v=${IMAGE_VERSION}`;
   const tile = (a) => `images/${a.slug}-tile.webp?v=1`;
 
@@ -124,7 +124,7 @@
   // over it the name underlines as a link (CSS) and the image hides.
   function hover(target) {
     const row = target && target.closest('.row');
-    if (!row || !canPreview.matches || document.documentElement.dataset.view !== 'list') return hide();
+    if (!row || !canPreview.matches) return hide();
     if (row.dataset.slug !== active) {
       active = row.dataset.slug;
       markActive(active);
@@ -197,22 +197,15 @@
   }
   addEventListener('scroll', () => requestAnimationFrame(syncHoverToPointer), { passive: true });
 
-  // Leaving the list (for the Index) clears any preview; arriving picks up
-  // the row under a still pointer.
-  addEventListener('viewchange', (e) => {
-    if (e.detail === 'list') { warm(); syncHoverToPointer(); } else hide();
-  });
-
   /* ---------- Go ---------- */
 
   render();
 
-  // Warm every large image once the list is first shown and the page has
-  // settled, so hovers are instant (the Index doesn't need them).
+  // Warm every large image once the page has settled, so hovers are
+  // instant.
   let warmed = false;
   function warm() {
     if (warmed || !canPreview.matches || document.readyState !== 'complete') return;
-    if (document.documentElement.dataset.view !== 'list') return;
     warmed = true;
     const queue = ARTWORKS.map((a) => a.slug);
     const next = () => { const s = queue.shift(); if (s) load(s).then(next); };

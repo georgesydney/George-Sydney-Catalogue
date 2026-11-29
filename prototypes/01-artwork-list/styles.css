@@ -253,7 +253,9 @@ body {
   backdrop-filter: blur(20px);
   overflow: clip;
 }
-.wordmark { display: block; width: 126.842px; height: 10px; }
+.wordmark { display: block; }
+.wordmark img { display: block; width: 126.842px; height: 10px; }
+.wordmark:focus-visible { outline: 1px solid var(--graphite); outline-offset: 4px; }
 .pages {
   list-style: none;
   margin: 0;
@@ -265,94 +267,38 @@ body {
   line-height: var(--6x);
   white-space: nowrap;
 }
-.link { display: flex; align-items: center; gap: var(--1x); }
-.link .bracket { opacity: 0; }
-.link.is-current .bracket { opacity: 1; }
-
-/* View switcher button: shows the icon of the view it leads to */
-.view-button {
-  all: unset;
-  cursor: pointer;
-  position: fixed;
-  z-index: 4;
-  right: var(--8x);
-  bottom: var(--8x);
-  width: 64px;
-  height: 64px;
+/* Pages: the current one sits in brackets. On hover the others show
+   theirs at 40% (standard, linear). */
+.link {
   display: flex;
   align-items: center;
-  justify-content: center;
-  border-radius: var(--1x);
-  background: var(--trace-glass);
-  -webkit-backdrop-filter: blur(20px);
-  backdrop-filter: blur(20px);
+  gap: var(--1x);
+  color: inherit;
+  text-decoration: none;
 }
-.view-button:focus-visible { outline: 1px solid var(--graphite); outline-offset: 4px; }
-.view-icon { display: block; width: 32px; height: 32px; }
-[data-view="index"] .icon-grid,
-[data-view="list"] .icon-list { display: none; }
+.link:focus-visible { outline: 1px solid var(--graphite); outline-offset: 4px; }
+.link .bracket { opacity: 0; transition: opacity var(--standard) linear; }
+.link.is-current .bracket { opacity: 1; }
+@media (hover: hover) {
+  .link:not(.is-current):hover .bracket { opacity: 0.4; }
+}
 
-/* ---------- Views ------------------------------------------------------------
-   Both views live on the page; the toggle crossfades them over the long
-   duration. The hidden one keeps its place (the list its scroll position)
-   but can't be seen or reached. Transitions start once the first view is
-   painted (.is-ready), so nothing fades in on load. */
-.view { opacity: 1; visibility: visible; }
-[data-view="index"] .list-view,
-[data-view="list"] .index-view {
-  opacity: 0;
-  visibility: hidden;
-  pointer-events: none;
-}
-.is-ready .view {
-  transition: opacity var(--long) var(--ease-in-out), visibility 0s;
-}
-.is-ready[data-view="index"] .list-view,
-.is-ready[data-view="list"] .index-view {
-  transition: opacity var(--long) var(--ease-in-out), visibility 0s var(--long);
-}
-/* Switching views with a morph (see setView in index.js): the browser
-   animates the snapshots, so the views swap at once underneath. Shared
-   artworks move and resize, and the rest crossfades, all long and
-   ease-in-out. */
-.is-morphing .view { transition: none !important; }
-/* The nav bar and view button get their own layers, so they stay above
-   the moving images instead of dropping behind them with the page. */
+/* Moving between pages: browsers that support it crossfade the pages
+   (quick, ease-in-out) and keep the nav bar in place. */
+@view-transition { navigation: auto; }
 .nav-bar { view-transition-name: nav-bar; }
-.view-button { view-transition-name: view-button; }
 ::view-transition-group(*),
 ::view-transition-old(*),
 ::view-transition-new(*) {
-  animation-duration: var(--long);
+  animation-duration: var(--quick);
   animation-timing-function: var(--ease-in-out);
 }
 
-/* The load-in switch (?switch=load-in): a quick, linear crossfade, except
-   the Index shows at once so its tiles can arrive one by one (index.js). */
-.is-ready.switch-load-in .view {
-  transition: opacity var(--quick) linear, visibility 0s;
-}
-.is-ready.switch-load-in[data-view="index"] .list-view,
-.is-ready.switch-load-in[data-view="list"] .index-view {
-  transition: opacity var(--quick) linear, visibility 0s var(--quick);
-}
-.is-ready.switch-load-in[data-view="index"] .index-view { transition: none; }
+/* Home: the canvas pans instead of the page scrolling */
+.page-home { overflow: hidden; }
+.page-home body { overscroll-behavior: none; padding-bottom: 0; }
 
-/* The nudge switch (?switch=nudge): a standard (200ms), linear crossfade,
-   while the images nudge toward each other (index.js) */
-.is-ready.switch-nudge .view {
-  transition: opacity var(--standard) linear, visibility 0s;
-}
-.is-ready.switch-nudge[data-view="index"] .list-view,
-.is-ready.switch-nudge[data-view="list"] .index-view {
-  transition: opacity var(--standard) linear, visibility 0s var(--standard);
-}
-
-/* The canvas pans instead of the page scrolling */
-html[data-view="index"] { overflow: hidden; }
-html[data-view="index"] body { overscroll-behavior: none; }
-
-/* ---------- Index -------------------------------------------------------------
+/* ---------- Home ---------------------------------------------------------------
    An endless canvas: a 9 × 8 block of square tiles (340px, 16px apart; 185px,
    8px apart on the small layout) repeated in every direction. index.js moves
    .canvas and adds as many copies of the block as the window needs. */
@@ -403,9 +349,8 @@ html[data-view="index"] body { overscroll-behavior: none; }
 @media (max-width: 767px) {
   body { padding-bottom: 112px; } /* nav 64 + 24 below + 24 clearance */
 
-  /* Small / Heading L, tighter page margins. 40px on top centres the
-     heading on the view button (24px down, 64px tall). */
-  .page-title { padding: var(--10x) var(--6x) var(--12x); }
+  /* Small / Heading L, tighter page margins */
+  .page-title { padding: var(--6x) var(--6x) var(--12x); }
   .page-title h1 {
     font-size: 24px;
     line-height: var(--8x);
@@ -510,29 +455,84 @@ html[data-view="index"] body { overscroll-behavior: none; }
     height: 96px;
   }
 
-  /* Navigation: wordmark + menu in a centred bar up to 480px wide, with
-     24px side margins */
+  /* Navigation: a centred bar up to 480px wide, 24px from the sides */
   .nav {
     width: min(480px, 100vw - 2 * var(--6x));
     /* clears the home bar on phones (0 elsewhere) */
     padding-bottom: calc(var(--6x) + env(safe-area-inset-bottom, 0px));
   }
-  .nav-bar { padding: var(--2x) var(--4x) var(--2x) var(--5x); }
-  .wordmark { margin-left: var(--3x); }
-  .pages { display: none; }
+
+  /* Closed, the bar shows the wordmark and the menu button. Open, it grows
+     upwards to hold the pages in a column, the wordmark fades away and the
+     menu icon turns into a close icon. Everything is pinned to the bar's
+     top or bottom edge so only its height animates.
+       Open:  height and icon long, ease-in-out; wordmark out standard,
+              linear; pages in standard, linear, once the bar is half open.
+       Close: the reverse; the pages go first and the wordmark returns as
+              the bar settles. */
+  .nav-bar {
+    position: relative;
+    display: block;
+    height: 64px;
+    padding: 0;
+    transition: height var(--long) var(--ease-in-out);
+  }
+  .nav.is-open .nav-bar { height: 184px; } /* 8 + 168 pages + 8 */
+
+  .wordmark {
+    position: absolute;
+    left: var(--8x); /* 20px bar padding + 12px */
+    bottom: 27px;    /* centred in the closed 64px bar */
+    transition: opacity var(--standard) linear var(--standard);
+  }
+  .nav.is-open .wordmark {
+    opacity: 0;
+    pointer-events: none;
+    transition-delay: 0s;
+  }
+
+  /* Small / Body L, one page per line */
+  .pages {
+    position: absolute;
+    left: var(--5x);
+    top: var(--2x);
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--4x);
+    padding: var(--3x) 0;
+    font-size: 15px;
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity var(--standard) linear, visibility 0s var(--standard);
+  }
+  .nav.is-open .pages {
+    opacity: 1;
+    visibility: visible;
+    transition: opacity var(--standard) linear var(--standard), visibility 0s;
+  }
+
   .menu-button {
-    display: flex;
-    align-items: center;
-    justify-content: center;
+    all: unset;
+    cursor: pointer;
+    position: absolute;
+    right: var(--4x);
+    bottom: var(--2x);
+    display: block;
     width: 48px;
     height: 48px;
   }
-  .menu-button img { display: block; width: 32px; height: 32px; }
-
-  /* View button sits top right, 24px in from the edges */
-  .view-button {
-    top: calc(var(--6x) + env(safe-area-inset-top, 0px));
-    right: calc(var(--6x) + env(safe-area-inset-right, 0px));
-    bottom: auto;
+  .menu-button:focus-visible { outline: 1px solid var(--graphite); outline-offset: -4px; }
+  /* Two 20px lines, 7px apart, that meet in the middle and cross */
+  .menu-line {
+    position: absolute;
+    left: 14px;
+    top: 20px;
+    width: 20px;
+    height: 1px;
+    background: var(--graphite);
+    transition: transform var(--long) var(--ease-in-out);
   }
+  .menu-line + .menu-line { top: 27px; }
+  .nav.is-open .menu-line { transform: translateY(3.5px) rotate(45deg); }
+  .nav.is-open .menu-line + .menu-line { transform: translateY(-3.5px) rotate(-45deg); }
 }
