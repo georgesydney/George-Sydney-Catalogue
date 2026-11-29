@@ -10,6 +10,7 @@
   /* ---------- Motion (Figma › Motion tokens) ---------- */
 
   const QUICK = 50;
+  const STANDARD = 200;
   const LONG = 400;
   const EASE_OUT = 'cubic-bezier(0, 0.4, 0.4, 1)';
   // ease-in-out: cubic-bezier(0.4, 0, 0.6, 1), also --ease-in-out in CSS.
@@ -263,6 +264,7 @@
       if (view === 'index' && root.classList.contains('is-ready')) enterTiles();
       return;
     }
+    if (SWITCH === 'nudge') return nudge(view);
     const canMorph = document.startViewTransition && !reduceMotion.matches
       && root.classList.contains('is-ready');
     if (!canMorph) return apply(view);
@@ -341,6 +343,49 @@
     });
   }
 
+  // The nudge: a hint of the morph. The views crossfade (standard, 200ms;
+  // see styles.css) while each image on screen moves a short way toward
+  // its counterpart in the other view, at most NUDGE px: the outgoing one
+  // drifts toward where it's going and eases its size toward it (to 96%
+  // when shrinking, 104% when growing); the incoming one starts that far
+  // back toward where it came from, at the matching size, and settles into
+  // place. All standard and ease-out, at once, with no stagger. It animates
+  // the page itself, so it works without the View Transitions API.
+  const NUDGE = 24;
+  function nudge(view) {
+    if (reduceMotion.matches || !root.classList.contains('is-ready')) return apply(view);
+    // The hidden view keeps its layout, so both can be measured now.
+    const from = images(root.dataset.view);
+    const to = images(view);
+    if (view === 'index') entered = true; // no entrance on top of the nudge
+    apply(view);
+
+    const w = viewW();
+    const h = viewH();
+    const seen = (r) => r.right > 0 && r.left < w && r.bottom > 0 && r.top < h;
+    const timing = { duration: STANDARD, easing: EASE_OUT };
+    for (const [slug, a] of from) {
+      const b = to.get(slug);
+      if (!b || !(seen(a.rect) || seen(b.rect))) continue;
+      const vx = b.rect.left + b.rect.width / 2 - (a.rect.left + a.rect.width / 2);
+      const vy = b.rect.top + b.rect.height / 2 - (a.rect.top + a.rect.height / 2);
+      const len = Math.hypot(vx, vy);
+      const k = len ? Math.min(len, NUDGE) / len : 0;
+      const dx = vx * k;
+      const dy = vy * k;
+      const shrinking = b.rect.width < a.rect.width;
+      const out = `translate(${dx}px, ${dy}px) scale(${shrinking ? 0.96 : 1.04})`;
+      const back = `translate(${-dx}px, ${-dy}px) scale(${shrinking ? 1.04 : 0.96})`;
+      if (seen(a.rect)) {
+        // Held at the end until its view has faded, then let go (so the
+        // tile's own hover scale works again).
+        const anim = a.img.animate({ transform: ['none', out] }, { ...timing, fill: 'forwards' });
+        anim.finished.then(() => setTimeout(() => anim.cancel(), STANDARD)).catch(() => {});
+      }
+      if (seen(b.rect)) b.img.animate({ transform: [back, 'none'] }, timing);
+    }
+  }
+
   // Each artwork's image in a view, with its box and distance from the
   // middle of the window. The canvas repeats, so for each artwork take the
   // copy nearest the middle.
@@ -373,13 +418,15 @@
   // off screen are already in place. It waits for the images (up to a
   // moment) so tiles don't arrive empty.
   //
-  // The switch between views has two versions, chosen in the URL:
+  // The switch between views has three versions, chosen in the URL:
   //   (default)          the morph (see setView)
   //   ?switch=load-in    to the Index, the tiles arrive as above, every time;
   //                      to the list, a plain crossfade. Both views fade in
   //                      and out quick (50ms) and linear, except the Index
   //                      shows at once so its tiles can arrive.
-  const SWITCHES = ['morph', 'load-in'];
+  //   ?switch=nudge      a short crossfade where images hint at the morph
+  //                      (see nudge).
+  const SWITCHES = ['morph', 'load-in', 'nudge'];
   const asked = new URLSearchParams(location.search).get('switch');
   const SWITCH = SWITCHES.includes(asked) ? asked : 'morph';
   root.classList.add(`switch-${SWITCH}`);

@@ -47,6 +47,7 @@
 
   /* Figma motion tokens */
   --quick: 50ms;
+  --standard: 200ms;
   --long: 400ms;
   --ease-in-out: cubic-bezier(0.4, 0, 0.6, 1);
 
@@ -336,6 +337,16 @@ body {
   transition: opacity var(--quick) linear, visibility 0s var(--quick);
 }
 .is-ready.switch-load-in[data-view="index"] .index-view { transition: none; }
+
+/* The nudge switch (?switch=nudge): a standard (200ms), linear crossfade,
+   while the images nudge toward each other (index.js) */
+.is-ready.switch-nudge .view {
+  transition: opacity var(--standard) linear, visibility 0s;
+}
+.is-ready.switch-nudge[data-view="index"] .list-view,
+.is-ready.switch-nudge[data-view="list"] .index-view {
+  transition: opacity var(--standard) linear, visibility 0s var(--standard);
+}
 
 /* The canvas pans instead of the page scrolling */
 html[data-view="index"] { overflow: hidden; }
