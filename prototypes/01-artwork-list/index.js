@@ -366,8 +366,9 @@
 
   /* ---------- Entrance ---------- */
 
-  // Items arrive one by one, a quick (50ms) apart: each moves down 16px and
-  // grows from 97% (long, ease-out) while fading in (long, linear).
+  // Items arrive one by one, a quick (50ms) apart, moving into place (long,
+  // ease-out) while fading in (long, linear). Tiles move down 16px and grow
+  // from 97%; list rows move 16px to the right, with no grow.
   //
   // The first time the Index is shown, its tiles on screen do this in a
   // random order. Tiles off screen are already in place. It waits for the
@@ -400,13 +401,13 @@
     for (const t of tiles) t.style.opacity = '0';
     const decoded = Promise.all(tiles.map((t) => t.firstElementChild.decode().catch(() => {})));
     const timeout = new Promise((r) => setTimeout(r, DECODE_WAIT));
-    Promise.race([decoded, timeout]).then(() => arrive(tiles));
+    Promise.race([decoded, timeout]).then(() => arrive(tiles, TILE_FROM));
   }
 
   // Rows on screen, in list order (top first).
   function enterRows() {
     if (reduceMotion.matches) return;
-    arrive(visible(document.querySelectorAll('#list .row')));
+    arrive(visible(document.querySelectorAll('#list .row')), ROW_FROM);
   }
 
   function visible(els) {
@@ -418,12 +419,15 @@
     });
   }
 
-  function arrive(items) {
+  const TILE_FROM = 'translateY(-16px) scale(0.97)';
+  const ROW_FROM = 'translateX(-16px)';
+
+  function arrive(items, from) {
     items.forEach((el, i) => {
       el.getAnimations().forEach((a) => a.cancel());
       const timing = { duration: LONG, delay: i * QUICK, fill: 'backwards' };
       el.animate(
-        { transform: ['translateY(-16px) scale(0.97)', 'none'] },
+        { transform: [from, 'none'] },
         { ...timing, easing: EASE_OUT },
       );
       el.animate({ opacity: [0, 1] }, { ...timing, easing: 'linear' });
