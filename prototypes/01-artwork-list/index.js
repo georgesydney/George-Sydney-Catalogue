@@ -9,7 +9,9 @@
 
   /* ---------- Motion (Figma › Motion tokens) ---------- */
 
+  const QUICK = 50;
   const LONG = 400;
+  const EASE_OUT = 'cubic-bezier(0, 0.4, 0.4, 1)';
   // ease-in-out: cubic-bezier(0.4, 0, 0.6, 1), also --ease-in-out in CSS.
   const easeInOut = bezier(0.4, 0, 0.6, 1);
 
@@ -234,7 +236,7 @@
     button.setAttribute('aria-label', view === 'index' ? 'Show list' : 'Show index');
     if (view !== 'index') { stop(); drag = null; }
     // The list's scrollbar (if any) goes, so the grid may be wider.
-    else if (pitch) layout();
+    else if (pitch) { layout(); enter(); }
     history.replaceState(null, '', `#${view}`);
     dispatchEvent(new CustomEvent('viewchange', { detail: view }));
   }
@@ -243,10 +245,54 @@
   button.addEventListener('click', () => setView(isIndex() ? 'list' : 'index'));
   addEventListener('hashchange', () => setView(fromHash()));
 
+  /* ---------- Entrance ---------- */
+
+  // The first time the Index is shown, the tiles on screen arrive one by
+  // one in a random order, a quick (50ms) apart. Each moves down 16px and
+  // grows from 97% (long, ease-out) while fading in (long, linear). Tiles
+  // off screen are already in place. The sequence waits for the images
+  // (up to a moment) so tiles don't arrive empty.
+  const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
+  const DECODE_WAIT = 1500;
+  let entered = false;
+
+  function enter() {
+    if (entered || !isIndex()) return;
+    entered = true;
+    if (reduceMotion.matches) return;
+
+    const w = viewW();
+    const h = viewH();
+    const tiles = [...canvasEl.querySelectorAll('.tile')].filter((t) => {
+      const r = t.getBoundingClientRect();
+      return r.right > 0 && r.left < w && r.bottom > 0 && r.top < h;
+    });
+    for (let i = tiles.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [tiles[i], tiles[j]] = [tiles[j], tiles[i]];
+    }
+    for (const t of tiles) t.style.opacity = '0';
+
+    const decoded = Promise.all(tiles.map((t) => t.firstElementChild.decode().catch(() => {})));
+    const timeout = new Promise((r) => setTimeout(r, DECODE_WAIT));
+    Promise.race([decoded, timeout]).then(() => {
+      tiles.forEach((t, i) => {
+        const timing = { duration: LONG, delay: i * QUICK, fill: 'backwards' };
+        t.animate(
+          { transform: ['translateY(-16px) scale(0.97)', 'none'] },
+          { ...timing, easing: EASE_OUT },
+        );
+        t.animate({ opacity: [0, 1] }, { ...timing, easing: 'linear' });
+        t.style.opacity = '';
+      });
+    });
+  }
+
   /* ---------- Go ---------- */
 
   setView(fromHash());
   layout();
+  enter();
   let resizeFrame = 0;
   addEventListener('resize', () => {
     cancelAnimationFrame(resizeFrame);
