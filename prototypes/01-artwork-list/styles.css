@@ -403,8 +403,9 @@ html[data-view="index"] body { overscroll-behavior: none; }
 @media (max-width: 767px) {
   body { padding-bottom: 112px; } /* nav 64 + 24 below + 24 clearance */
 
-  /* Small / Heading L, tighter page margins */
-  .page-title { padding: var(--6x) var(--6x) var(--12x); }
+  /* Small / Heading L, tighter page margins. 40px on top centres the
+     heading on the view button (24px down, 64px tall). */
+  .page-title { padding: var(--10x) var(--6x) var(--12x); }
   .page-title h1 {
     font-size: 24px;
     line-height: var(--8x);
@@ -509,13 +510,10 @@ html[data-view="index"] body { overscroll-behavior: none; }
     height: 96px;
   }
 
-  /* Navigation: wordmark + menu in a bar up to 480px wide, then the view
-     button, aligned right with 24px margins and an 8px gap */
+  /* Navigation: wordmark + menu in a centred bar up to 480px wide, with
+     24px side margins */
   .nav {
-    left: auto;
-    right: calc(var(--6x) + 64px + var(--2x));
-    width: min(480px, 100vw - 2 * var(--6x) - 64px - var(--2x));
-    transform: none;
+    width: min(480px, 100vw - 2 * var(--6x));
     /* clears the home bar on phones (0 elsewhere) */
     padding-bottom: calc(var(--6x) + env(safe-area-inset-bottom, 0px));
   }
@@ -531,8 +529,10 @@ html[data-view="index"] body { overscroll-behavior: none; }
   }
   .menu-button img { display: block; width: 32px; height: 32px; }
 
+  /* View button sits top right, 24px in from the edges */
   .view-button {
+    top: calc(var(--6x) + env(safe-area-inset-top, 0px));
     right: calc(var(--6x) + env(safe-area-inset-right, 0px));
-    bottom: calc(var(--6x) + env(safe-area-inset-bottom, 0px));
+    bottom: auto;
   }
 }
