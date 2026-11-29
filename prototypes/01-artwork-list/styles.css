@@ -326,6 +326,12 @@ body {
   animation-timing-function: var(--ease-in-out);
 }
 
+/* The entrance switch (?switch=entrance): the incoming view shows at once
+   for its items to arrive one by one (index.js); the outgoing view still
+   fades out. */
+.is-ready.switch-entrance[data-view="index"] .index-view,
+.is-ready.switch-entrance[data-view="list"] .list-view { transition: none; }
+
 /* The canvas pans instead of the page scrolling */
 html[data-view="index"] { overflow: hidden; }
 html[data-view="index"] body { overscroll-behavior: none; }

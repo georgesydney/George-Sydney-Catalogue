@@ -257,6 +257,11 @@
   let morphs = 0;
   function setView(view) {
     if (root.dataset.view === view) return;
+    if (SWITCH === 'entrance' && root.classList.contains('is-ready')) {
+      apply(view);
+      if (view === 'index') enterTiles(); else enterRows();
+      return;
+    }
     const canMorph = document.startViewTransition && !reduceMotion.matches
       && root.classList.contains('is-ready');
     if (!canMorph) return apply(view);
@@ -361,44 +366,68 @@
 
   /* ---------- Entrance ---------- */
 
-  // The first time the Index is shown, the tiles on screen arrive one by
-  // one in a random order, a quick (50ms) apart. Each moves down 16px and
-  // grows from 97% (long, ease-out) while fading in (long, linear). Tiles
-  // off screen are already in place. The sequence waits for the images
-  // (up to a moment) so tiles don't arrive empty.
+  // Items arrive one by one, a quick (50ms) apart: each moves down 16px and
+  // grows from 97% (long, ease-out) while fading in (long, linear).
+  //
+  // The first time the Index is shown, its tiles on screen do this in a
+  // random order. Tiles off screen are already in place. It waits for the
+  // images (up to a moment) so tiles don't arrive empty.
+  //
+  // The switch between views has two versions, chosen in the URL:
+  //   (default)          the morph (see setView)
+  //   ?switch=entrance   the incoming view's items arrive as above, every
+  //                      time: tiles in a random order, list rows in order
+  //                      from the top; the outgoing view fades out.
+  const SWITCH = new URLSearchParams(location.search).get('switch') === 'entrance' ? 'entrance' : 'morph';
+  if (SWITCH === 'entrance') root.classList.add('switch-entrance');
   const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
   const DECODE_WAIT = 1500;
   let entered = false;
 
   function enter() {
-    if (entered || !isIndex()) return;
-    entered = true;
-    if (reduceMotion.matches) return;
+    if (entered) return;
+    if (isIndex()) { entered = true; enterTiles(); }
+    else if (SWITCH === 'entrance') enterRows();
+  }
 
-    const w = viewW();
-    const h = viewH();
-    const tiles = [...canvasEl.querySelectorAll('.tile')].filter((t) => {
-      const r = t.getBoundingClientRect();
-      return r.right > 0 && r.left < w && r.bottom > 0 && r.top < h;
-    });
+  function enterTiles() {
+    if (reduceMotion.matches) return;
+    const tiles = visible(canvasEl.querySelectorAll('.tile'));
     for (let i = tiles.length - 1; i > 0; i--) {
       const j = Math.floor(Math.random() * (i + 1));
       [tiles[i], tiles[j]] = [tiles[j], tiles[i]];
     }
     for (const t of tiles) t.style.opacity = '0';
-
     const decoded = Promise.all(tiles.map((t) => t.firstElementChild.decode().catch(() => {})));
     const timeout = new Promise((r) => setTimeout(r, DECODE_WAIT));
-    Promise.race([decoded, timeout]).then(() => {
-      tiles.forEach((t, i) => {
-        const timing = { duration: LONG, delay: i * QUICK, fill: 'backwards' };
-        t.animate(
-          { transform: ['translateY(-16px) scale(0.97)', 'none'] },
-          { ...timing, easing: EASE_OUT },
-        );
-        t.animate({ opacity: [0, 1] }, { ...timing, easing: 'linear' });
-        t.style.opacity = '';
-      });
+    Promise.race([decoded, timeout]).then(() => arrive(tiles));
+  }
+
+  // Rows on screen, in list order (top first).
+  function enterRows() {
+    if (reduceMotion.matches) return;
+    arrive(visible(document.querySelectorAll('#list .row')));
+  }
+
+  function visible(els) {
+    const w = viewW();
+    const h = viewH();
+    return [...els].filter((el) => {
+      const r = el.getBoundingClientRect();
+      return r.right > 0 && r.left < w && r.bottom > 0 && r.top < h;
+    });
+  }
+
+  function arrive(items) {
+    items.forEach((el, i) => {
+      el.getAnimations().forEach((a) => a.cancel());
+      const timing = { duration: LONG, delay: i * QUICK, fill: 'backwards' };
+      el.animate(
+        { transform: ['translateY(-16px) scale(0.97)', 'none'] },
+        { ...timing, easing: EASE_OUT },
+      );
+      el.animate({ opacity: [0, 1] }, { ...timing, easing: 'linear' });
+      el.style.opacity = '';
     });
   }
 
