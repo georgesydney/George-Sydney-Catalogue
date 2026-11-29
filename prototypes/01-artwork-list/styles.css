@@ -332,6 +332,15 @@ body {
 .is-ready.switch-entrance[data-view="index"] .index-view,
 .is-ready.switch-entrance[data-view="list"] .list-view { transition: none; }
 
+/* The fade switch (?switch=fade): a plain crossfade, quick and linear */
+.is-ready.switch-fade .view {
+  transition: opacity var(--quick) linear, visibility 0s;
+}
+.is-ready.switch-fade[data-view="index"] .list-view,
+.is-ready.switch-fade[data-view="list"] .index-view {
+  transition: opacity var(--quick) linear, visibility 0s var(--quick);
+}
+
 /* The canvas pans instead of the page scrolling */
 html[data-view="index"] { overflow: hidden; }
 html[data-view="index"] body { overscroll-behavior: none; }

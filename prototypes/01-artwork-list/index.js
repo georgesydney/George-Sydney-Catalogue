@@ -257,6 +257,7 @@
   let morphs = 0;
   function setView(view) {
     if (root.dataset.view === view) return;
+    if (SWITCH === 'fade') return apply(view); // CSS does the crossfade
     if (SWITCH === 'entrance' && root.classList.contains('is-ready')) {
       apply(view);
       if (view === 'index') enterTiles(); else enterRows();
@@ -379,8 +380,11 @@
   //   ?switch=entrance   the incoming view's items arrive as above, every
   //                      time: tiles in a random order, list rows in order
   //                      from the top; the outgoing view fades out.
-  const SWITCH = new URLSearchParams(location.search).get('switch') === 'entrance' ? 'entrance' : 'morph';
-  if (SWITCH === 'entrance') root.classList.add('switch-entrance');
+  //   ?switch=fade       a plain crossfade, quick (50ms) and linear.
+  const SWITCHES = ['morph', 'entrance', 'fade'];
+  const asked = new URLSearchParams(location.search).get('switch');
+  const SWITCH = SWITCHES.includes(asked) ? asked : 'morph';
+  root.classList.add(`switch-${SWITCH}`);
   const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
   const DECODE_WAIT = 1500;
   let entered = false;
