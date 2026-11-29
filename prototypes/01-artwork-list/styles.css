@@ -45,7 +45,10 @@
   --row-height: 64px;
   --row-gap: var(--2x);
 
-  --quick: 50ms; /* Figma motion token */
+  /* Figma motion tokens */
+  --quick: 50ms;
+  --long: 400ms;
+  --ease-in-out: cubic-bezier(0.4, 0, 0.6, 1);
 
   /* Preview box fills the viewport height, stopping 16px above the nav
      (nav is 64px tall + 32px from the bottom = 96px), with the same margin
@@ -265,8 +268,10 @@ body {
 .link .bracket { opacity: 0; }
 .link.is-current .bracket { opacity: 1; }
 
-/* View switcher button (present only, not wired) */
+/* View switcher button: shows the icon of the view it leads to */
 .view-button {
+  all: unset;
+  cursor: pointer;
   position: fixed;
   z-index: 4;
   right: var(--8x);
@@ -281,7 +286,74 @@ body {
   -webkit-backdrop-filter: blur(20px);
   backdrop-filter: blur(20px);
 }
-.icon-menu { display: block; width: 32px; height: 32px; }
+.view-button:focus-visible { outline: 1px solid var(--graphite); outline-offset: 4px; }
+.view-icon { display: block; width: 32px; height: 32px; }
+[data-view="index"] .icon-grid,
+[data-view="list"] .icon-list { display: none; }
+
+/* ---------- Views ------------------------------------------------------------
+   Both views live on the page; the toggle crossfades them over the long
+   duration. The hidden one keeps its place (the list its scroll position)
+   but can't be seen or reached. Transitions start once the first view is
+   painted (.is-ready), so nothing fades in on load. */
+.view { opacity: 1; visibility: visible; }
+[data-view="index"] .list-view,
+[data-view="list"] .index-view {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+.is-ready .view {
+  transition: opacity var(--long) var(--ease-in-out), visibility 0s;
+}
+.is-ready[data-view="index"] .list-view,
+.is-ready[data-view="list"] .index-view {
+  transition: opacity var(--long) var(--ease-in-out), visibility 0s var(--long);
+}
+/* The canvas pans instead of the page scrolling */
+html[data-view="index"] { overflow: hidden; }
+html[data-view="index"] body { overscroll-behavior: none; }
+
+/* ---------- Index -------------------------------------------------------------
+   An endless canvas: a 9 × 8 block of square tiles (340px, 16px apart; 185px,
+   8px apart on the small layout) repeated in every direction. index.js moves
+   .canvas and adds as many copies of the block as the window needs. */
+.index-view {
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  overflow: hidden;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+.index-view:focus { outline: none; }
+.index-view.is-panning { cursor: grabbing; }
+.canvas {
+  position: absolute;
+  left: 0;
+  top: 0;
+  will-change: transform;
+}
+.block { position: absolute; }
+.tile {
+  position: absolute;
+  width: var(--tile);
+  height: var(--tile);
+}
+.tile img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  transition: transform var(--long) var(--ease-in-out);
+}
+/* Hover: 100% → 103%, long, ease-in-out. Not while panning, so tiles
+   sliding under the pointer stay still. */
+@media (hover: hover) {
+  .index-view:not(.is-panning) .tile:hover img { transform: scale(1.03); }
+}
 
 /* Small-screen pieces, hidden on the large layout */
 .sort-options, .menu-button, .cell-heading, .cell-dims { display: none; }

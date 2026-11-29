@@ -3,12 +3,19 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>All works — George Sydney</title>
+  <title>Index — George Sydney</title>
   <link rel="preload" href="fonts/signifier-light.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="fonts/SuisseIntlMono-Regular.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="styles.css?v=26">
+  <link rel="stylesheet" href="styles.css?v=27">
 </head>
 <body>
+  <!-- Index: an endless canvas of artwork tiles (default view) -->
+  <div class="view index-view" id="index-view" aria-label="Index of works" tabindex="-1">
+    <div class="canvas" id="canvas"></div>
+  </div>
+
+  <!-- List: sortable table of works -->
+  <div class="view list-view" id="list-view">
   <header class="page-title">
     <h1>All works</h1>
   </header>
@@ -32,6 +39,7 @@
     </div>
     <ol class="list" id="list"></ol>
   </main>
+  </div>
 
   <!-- Large hover preview: sits above the list, below the nav and button -->
   <div class="preview" id="preview" aria-hidden="true">
@@ -55,11 +63,14 @@
     </div>
   </nav>
 
-  <div class="view-button" aria-hidden="true">
-    <img class="icon-menu" src="assets/icon-menu.svg" alt="" width="32" height="32">
-  </div>
+  <!-- Switches between the Index and the list. Shows the view it leads to. -->
+  <button class="view-button" id="view-button" type="button" aria-label="Show list">
+    <img class="view-icon icon-list" src="assets/icon-list.svg" alt="" width="32" height="32">
+    <img class="view-icon icon-grid" src="assets/icon-grid.svg" alt="" width="32" height="32">
+  </button>
 
   <script src="artworks.js?v=23"></script>
-  <script src="app.js?v=25"></script>
+  <script src="index.js?v=1"></script>
+  <script src="app.js?v=26"></script>
 </body>
 </html>

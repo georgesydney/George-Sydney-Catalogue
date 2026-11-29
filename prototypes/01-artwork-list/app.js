@@ -122,7 +122,7 @@
   // over it the name underlines as a link (CSS) and the image hides.
   function hover(target) {
     const row = target && target.closest('.row');
-    if (!row || !canPreview.matches) return hide();
+    if (!row || !canPreview.matches || document.documentElement.dataset.view !== 'list') return hide();
     if (row.dataset.slug !== active) {
       active = row.dataset.slug;
       markActive(active);
@@ -195,15 +195,26 @@
   }
   addEventListener('scroll', () => requestAnimationFrame(syncHoverToPointer), { passive: true });
 
+  // Leaving the list (for the Index) clears any preview; arriving picks up
+  // the row under a still pointer.
+  addEventListener('viewchange', (e) => {
+    if (e.detail === 'list') { warm(); syncHoverToPointer(); } else hide();
+  });
+
   /* ---------- Go ---------- */
 
   render();
 
-  // Warm every large image once the page has settled, so hovers are instant.
-  addEventListener('load', () => {
-    if (!canPreview.matches) return;
+  // Warm every large image once the list is first shown and the page has
+  // settled, so hovers are instant (the Index doesn't need them).
+  let warmed = false;
+  function warm() {
+    if (warmed || !canPreview.matches || document.readyState !== 'complete') return;
+    if (document.documentElement.dataset.view !== 'list') return;
+    warmed = true;
     const queue = ARTWORKS.map((a) => a.slug);
     const next = () => { const s = queue.shift(); if (s) load(s).then(next); };
     for (let i = 0; i < 6; i++) next();
-  });
+  }
+  addEventListener('load', warm);
 })();
