@@ -18,9 +18,24 @@
   // The repeating block: every work once, 9 across × 8 down (72 works).
   const COLS = 9;
   const ROWS = Math.ceil(ARTWORKS.length / COLS);
+
+  // Tiles span 6 columns of the layout grid, so they scale with the window.
+  // Figma layout guides: "Index large" is 24 columns, 16px gutter and margin;
+  // "Index small" is 12 columns, 8px gutter and margin. The gap between tiles
+  // is the gutter. (340px at 1440 wide; 184.5px at 393.)
+  const SPAN = 6;
+  const GRIDS = {
+    large: { columns: 24, gutter: 16, margin: 16 },
+    small: { columns: 12, gutter: 8, margin: 8 },
+  };
   const small = matchMedia('(max-width: 767px)');
-  // Tile and gap: 340 / 16 on the large layout, 185 / 8 on the small one.
-  const metrics = () => (small.matches ? { tile: 185, gap: 8 } : { tile: 340, gap: 16 });
+  function metrics() {
+    const { columns, gutter, margin } = small.matches ? GRIDS.small : GRIDS.large;
+    const column = (viewW() - 2 * margin - (columns - 1) * gutter) / columns;
+    return { tile: SPAN * column + (SPAN - 1) * gutter, gap: gutter };
+  }
+  const viewW = () => root.clientWidth;
+  const viewH = () => root.clientHeight;
 
   // A new order on every visit.
   const order = [...ARTWORKS];
@@ -39,14 +54,16 @@
   let x = 0;       // camera: canvas position at the viewport's top-left
   let y = 0;
 
+  // Tiles and blocks are placed in multiples of --pitch, so a resize only
+  // updates the variables.
   function makeBlock() {
     const block = document.createElement('div');
     block.className = 'block';
     order.forEach((a, i) => {
       const tile = document.createElement('div');
       tile.className = 'tile';
-      tile.style.left = `${(i % COLS) * pitch}px`;
-      tile.style.top = `${Math.floor(i / COLS) * pitch}px`;
+      tile.style.left = `calc(var(--pitch) * ${i % COLS})`;
+      tile.style.top = `calc(var(--pitch) * ${Math.floor(i / COLS)})`;
       const img = document.createElement('img');
       img.src = tileSrc(a);
       img.alt = a.title;
@@ -59,38 +76,49 @@
   }
 
   // Enough copies of the block to cover the viewport from any offset.
-  function layout() {
-    const { tile, gap } = metrics();
-    const first = !pitch;
-    // Keep the same spot centred when the tile size changes.
-    const keep = first ? null : { cx: (x + innerWidth / 2) / pitch, cy: (y + innerHeight / 2) / pitch };
-    pitch = tile + gap;
-    blockW = COLS * pitch;
-    blockH = ROWS * pitch;
-    viewEl.style.setProperty('--tile', `${tile}px`);
-
-    const nx = Math.ceil(innerWidth / blockW) + 1;
-    const ny = Math.ceil(innerHeight / blockH) + 1;
-    const block = makeBlock();
+  function fill() {
+    const nx = Math.ceil(viewW() / blockW) + 1;
+    const ny = Math.ceil(viewH() / blockH) + 1;
+    if (canvasEl.childElementCount === nx * ny) return;
+    const block = canvasEl.firstElementChild || makeBlock();
     const frag = document.createDocumentFragment();
     for (let j = 0; j < ny; j++) {
       for (let i = 0; i < nx; i++) {
         const copy = i || j ? block.cloneNode(true) : block;
-        copy.style.left = `${i * blockW}px`;
-        copy.style.top = `${j * blockH}px`;
-        if (i || j) copy.setAttribute('aria-hidden', 'true');
+        copy.style.left = `calc(var(--pitch) * ${i * COLS})`;
+        copy.style.top = `calc(var(--pitch) * ${j * ROWS})`;
+        copy.toggleAttribute('aria-hidden', Boolean(i || j));
         frag.append(copy);
       }
     }
     canvasEl.replaceChildren(frag);
+  }
 
+  let lastW = 0;
+  let lastH = 0;
+  function layout() {
+    const { tile, gap } = metrics();
+    const first = !pitch;
+    // Keep the same spot centred, in tiles, as the tiles resize.
+    const cx = (x + lastW / 2) / pitch;
+    const cy = (y + lastH / 2) / pitch;
+    pitch = tile + gap;
+    blockW = COLS * pitch;
+    blockH = ROWS * pitch;
+    viewEl.style.setProperty('--tile', `${tile}px`);
+    viewEl.style.setProperty('--pitch', `${pitch}px`);
+    fill();
+
+    lastW = viewW();
+    lastH = viewH();
     if (first) {
-      // Open on the block centred in the window, as in Figma.
-      x = (blockW - gap - innerWidth) / 2;
-      y = (blockH - gap - innerHeight) / 2;
+      // Open on the block centred in the window, as in Figma. This also
+      // lines the tiles up with the layout grid's columns.
+      x = (blockW - gap - lastW) / 2;
+      y = (blockH - gap - lastH) / 2;
     } else {
-      x = keep.cx * pitch - innerWidth / 2;
-      y = keep.cy * pitch - innerHeight / 2;
+      x = cx * pitch - lastW / 2;
+      y = cy * pitch - lastH / 2;
     }
     paint();
   }
@@ -198,6 +226,8 @@
     document.title = TITLES[view];
     button.setAttribute('aria-label', view === 'index' ? 'Show list' : 'Show index');
     if (view !== 'index') { stop(); drag = null; }
+    // The list's scrollbar (if any) goes, so the grid may be wider.
+    else if (pitch) layout();
     history.replaceState(null, '', `#${view}`);
     dispatchEvent(new CustomEvent('viewchange', { detail: view }));
   }
@@ -210,15 +240,10 @@
 
   setView(fromHash());
   layout();
-  small.addEventListener('change', layout);
   let resizeFrame = 0;
   addEventListener('resize', () => {
     cancelAnimationFrame(resizeFrame);
-    resizeFrame = requestAnimationFrame(() => {
-      // Rebuild only if more copies are needed; otherwise just repaint.
-      const needed = (Math.ceil(innerWidth / blockW) + 1) * (Math.ceil(innerHeight / blockH) + 1);
-      needed > canvasEl.children.length ? layout() : paint();
-    });
+    resizeFrame = requestAnimationFrame(layout);
   });
   // Turn transitions on only after the first view is painted, so the page
   // doesn't fade in on load.
