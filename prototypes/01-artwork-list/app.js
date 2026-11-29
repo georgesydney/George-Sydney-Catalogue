@@ -8,11 +8,10 @@
 
   const collator = new Intl.Collator('en', { sensitivity: 'base', numeric: true });
   // Bump when images are re-exported, so browsers don't reuse stale copies.
-  const IMAGE_VERSION = 3;
+  const IMAGE_VERSION = 5;
   const full = (a) => `images/${a.slug}.webp?v=${IMAGE_VERSION}`;
-  // Thumbnails are 120px, listed as 128w so 2x screens keep them for the
-  // 64px slot (a ~7% upscale) instead of jumping to the 2048px image.
-  // Re-export at 128px to make this exact.
+  // Thumbnails are 128px, so 2x screens keep them for the 64px slot
+  // instead of jumping to the 2048px image.
   const thumb = (a) => `images/${a.slug}-thumb.webp?v=${IMAGE_VERSION}`;
 
   /* ---------- Sorting ---------- */
