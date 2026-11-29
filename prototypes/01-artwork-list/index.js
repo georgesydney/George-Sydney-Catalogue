@@ -197,6 +197,26 @@
   viewEl.addEventListener('pointerup', release);
   viewEl.addEventListener('pointercancel', release);
 
+  /* ---------- Trackpad / mouse wheel ---------- */
+
+  // Two-finger scrolling pans the grid both ways. The trackpad already
+  // sends its own momentum, so the deltas are applied as they come. A
+  // mouse wheel pans up and down (shift + wheel for sideways). Pinch
+  // (ctrl + wheel) is left alone.
+  const LINE = 40; // px per line when the wheel reports in lines
+  viewEl.addEventListener('wheel', (e) => {
+    if (e.ctrlKey || drag) return;
+    e.preventDefault(); // also stops the swipe-back gesture on horizontal scrolls
+    stop();
+    const unit = e.deltaMode === 1 ? LINE : e.deltaMode === 2 ? viewH() : 1;
+    let dx = e.deltaX * unit;
+    let dy = e.deltaY * unit;
+    if (e.shiftKey && !dx) { dx = dy; dy = 0; }
+    x += dx;
+    y += dy;
+    paint();
+  }, { passive: false });
+
   /* ---------- Arrow keys: one tile per press ---------- */
 
   let tween = null; // { fx, fy, tx, ty, t0 }
