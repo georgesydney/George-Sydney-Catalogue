@@ -253,7 +253,7 @@
   // Transitions API, long and ease-in-out (see ::view-transition in
   // styles.css); browsers without it, or with reduced motion preferred,
   // keep the plain crossfade.
-  const MORPH_STAGGER = QUICK; // 50ms
+  const MORPH_STAGGER = 20; // between 10ms (too busy) and quick 50ms (too slow)
   let morphs = 0;
   function setView(view) {
     if (root.dataset.view === view) return;
