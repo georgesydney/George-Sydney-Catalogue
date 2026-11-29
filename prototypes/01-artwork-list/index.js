@@ -117,10 +117,12 @@
     lastW = viewW();
     lastH = viewH();
     if (first) {
-      // Open on the block centred in the window, as in Figma. This also
+      // Open with a tile centred in the window both ways, as in Figma: the
+      // middle row sits mid-screen with rows cut off above and below, which
+      // shows there's more in every direction. Centring a tile column also
       // lines the tiles up with the layout grid's columns.
-      x = (blockW - gap - lastW) / 2;
-      y = (blockH - gap - lastH) / 2;
+      x = Math.floor(COLS / 2) * pitch + tile / 2 - lastW / 2;
+      y = Math.floor(ROWS / 2) * pitch + tile / 2 - lastH / 2;
     } else {
       x = cx * pitch - lastW / 2;
       y = cy * pitch - lastH / 2;
