@@ -315,6 +315,10 @@ body {
    artworks move and resize, and the rest crossfades, all long and
    ease-in-out. */
 .is-morphing .view { transition: none !important; }
+/* The nav bar and view button get their own layers, so they stay above
+   the moving images instead of dropping behind them with the page. */
+.nav-bar { view-transition-name: nav-bar; }
+.view-button { view-transition-name: view-button; }
 ::view-transition-group(*),
 ::view-transition-old(*),
 ::view-transition-new(*) {
