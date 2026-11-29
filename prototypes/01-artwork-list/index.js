@@ -45,8 +45,11 @@
   }
 
   // Tiles reuse the listing image (the square render with the artwork at its
-  // Figma crop), resized to 720px so a screenful stays light.
+  // Figma crop) at 720px, or 1440px where tiles need more pixels (wide
+  // windows on 2x screens). `sizes` is the tile width from the grid above.
   const tileSrc = (a) => `images/${a.slug}-tile.webp?v=1`;
+  const tileSrcset = (a) => `${tileSrc(a)} 720w, images/${a.slug}-tile-large.webp?v=1 1440w`;
+  const TILE_SIZES = '(max-width: 767px) calc((100vw - 8px) / 2 - 8px), calc((100vw - 16px) / 4 - 16px)';
 
   let pitch = 0;   // tile + gap
   let blockW = 0;  // one repeat of the block
@@ -65,6 +68,8 @@
       tile.style.left = `calc(var(--pitch) * ${i % COLS})`;
       tile.style.top = `calc(var(--pitch) * ${Math.floor(i / COLS)})`;
       const img = document.createElement('img');
+      img.sizes = TILE_SIZES;
+      img.srcset = tileSrcset(a);
       img.src = tileSrc(a);
       img.alt = a.title;
       img.draggable = false;
