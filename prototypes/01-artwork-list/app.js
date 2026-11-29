@@ -9,9 +9,11 @@
   // Bump when images are re-exported, so browsers don't reuse stale copies.
   const IMAGE_VERSION = 5;
   const full = (a) => `images/${a.slug}.webp?v=${IMAGE_VERSION}`;
-  // Thumbnails are 128px, so 2x screens keep them for the 64px slot
-  // instead of jumping to the 2048px image.
+  // Thumbnails are 128px, so 2x screens keep them for the 64px slot; the
+  // 96px slot on phones takes the 720px Index tile (same crop), which the
+  // Index has usually loaded already.
   const thumb = (a) => `images/${a.slug}-thumb.webp?v=${IMAGE_VERSION}`;
+  const tile = (a) => `images/${a.slug}-tile.webp?v=1`;
 
   /* ---------- Sorting ---------- */
 
@@ -45,7 +47,7 @@
       li.dataset.slug = a.slug;
       li.innerHTML = `
         <span class="lead">
-          <span class="thumb"><img src="${thumb(a)}" srcset="${thumb(a)} 128w, ${full(a)} 2048w" sizes="(max-width: 767px) 96px, 64px" alt="" loading="lazy" decoding="async"></span>
+          <span class="thumb"><img src="${thumb(a)}" srcset="${thumb(a)} 128w, ${tile(a)} 720w" sizes="(max-width: 767px) 96px, 64px" alt="" decoding="async"></span>
           <span class="cell cell-title"></span>
         </span>
         <span class="cell cell-year">${a.year}</span>

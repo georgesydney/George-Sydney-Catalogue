@@ -242,10 +242,11 @@
     dispatchEvent(new CustomEvent('viewchange', { detail: view }));
   }
 
-  // Switching morphs the artworks the two views share on screen: a tile
-  // shrinks into its row's thumbnail, and back. Both are the same square
-  // image at the same crop, so only position and size change. Everything
-  // else crossfades. Uses the View Transitions API, long and ease-in-out
+  // Switching morphs every artwork between views: each tile moves and
+  // shrinks into its row's thumbnail, and back, including those off screen
+  // on either side, which fly in or out past the edges. Both are the same
+  // square image at the same crop, so only position and size change. The
+  // rest of the page crossfades. Uses the View Transitions API, long and ease-in-out
   // (see ::view-transition in styles.css); browsers without it, or with
   // reduced motion preferred, keep the plain crossfade.
   let morphs = 0;
@@ -256,8 +257,8 @@
     if (!canMorph) return apply(view);
 
     // The hidden view keeps its layout, so both can be measured now.
-    const from = onScreen(root.dataset.view);
-    const to = onScreen(view);
+    const from = images(root.dataset.view);
+    const to = images(view);
     const shared = [...from.keys()].filter((slug) => to.has(slug));
     const name = (slug) => `art-${slug}`;
     for (const slug of shared) from.get(slug).style.viewTransitionName = name(slug);
@@ -280,9 +281,9 @@
     });
   }
 
-  // The images a view shows on screen, by artwork. The canvas repeats, so
-  // for each artwork take the copy nearest the middle of the window.
-  function onScreen(view) {
+  // Each artwork's image in a view. The canvas repeats, so for each
+  // artwork take the copy nearest the middle of the window.
+  function images(view) {
     const w = viewW();
     const h = viewH();
     const found = new Map();
@@ -292,7 +293,6 @@
     for (const el of els) {
       const img = el.querySelector('img');
       const r = img.getBoundingClientRect();
-      if (r.right <= 0 || r.left >= w || r.bottom <= 0 || r.top >= h) continue;
       const d = Math.hypot(r.left + r.width / 2 - w / 2, r.top + r.height / 2 - h / 2);
       const seen = found.get(el.dataset.slug);
       if (!seen || d < seen.d) found.set(el.dataset.slug, { img, d });
