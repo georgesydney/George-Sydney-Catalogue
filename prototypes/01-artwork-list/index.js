@@ -67,6 +67,7 @@
     order.forEach((a, i) => {
       const tile = document.createElement('div');
       tile.className = 'tile';
+      tile.dataset.slug = a.slug;
       tile.style.left = `calc(var(--pitch) * ${i % COLS})`;
       tile.style.top = `calc(var(--pitch) * ${Math.floor(i / COLS)})`;
       const img = document.createElement('img');
@@ -229,8 +230,8 @@
   const TITLES = { index: 'Index — George Sydney', list: 'All works — George Sydney' };
   const isIndex = () => root.dataset.view === 'index';
 
-  function setView(view) {
-    if (root.dataset.view === view) return;
+  // The view switch itself, with no animation of its own.
+  function apply(view) {
     root.dataset.view = view;
     document.title = TITLES[view];
     button.setAttribute('aria-label', view === 'index' ? 'Show list' : 'Show index');
@@ -239,6 +240,64 @@
     else if (pitch) { layout(); enter(); }
     history.replaceState(null, '', `#${view}`);
     dispatchEvent(new CustomEvent('viewchange', { detail: view }));
+  }
+
+  // Switching morphs the artworks the two views share on screen: a tile
+  // shrinks into its row's thumbnail, and back. Both are the same square
+  // image at the same crop, so only position and size change. Everything
+  // else crossfades. Uses the View Transitions API, long and ease-in-out
+  // (see ::view-transition in styles.css); browsers without it, or with
+  // reduced motion preferred, keep the plain crossfade.
+  let morphs = 0;
+  function setView(view) {
+    if (root.dataset.view === view) return;
+    const canMorph = document.startViewTransition && !reduceMotion.matches
+      && root.classList.contains('is-ready');
+    if (!canMorph) return apply(view);
+
+    // The hidden view keeps its layout, so both can be measured now.
+    const from = onScreen(root.dataset.view);
+    const to = onScreen(view);
+    const shared = [...from.keys()].filter((slug) => to.has(slug));
+    const name = (slug) => `art-${slug}`;
+    for (const slug of shared) from.get(slug).style.viewTransitionName = name(slug);
+
+    // The tiles arrive by the morph, so the entrance doesn't run as well.
+    if (view === 'index') entered = true;
+    const id = ++morphs;
+    root.classList.add('is-morphing');
+    const transition = document.startViewTransition(() => {
+      for (const slug of shared) {
+        from.get(slug).style.viewTransitionName = '';
+        to.get(slug).style.viewTransitionName = name(slug);
+      }
+      apply(view);
+    });
+    transition.finished.finally(() => {
+      for (const slug of shared) to.get(slug).style.viewTransitionName = '';
+      // A quick second switch starts a new morph; leave its state alone.
+      if (id === morphs) root.classList.remove('is-morphing');
+    });
+  }
+
+  // The images a view shows on screen, by artwork. The canvas repeats, so
+  // for each artwork take the copy nearest the middle of the window.
+  function onScreen(view) {
+    const w = viewW();
+    const h = viewH();
+    const found = new Map();
+    const els = view === 'index'
+      ? canvasEl.querySelectorAll('.tile')
+      : document.querySelectorAll('#list .row');
+    for (const el of els) {
+      const img = el.querySelector('img');
+      const r = img.getBoundingClientRect();
+      if (r.right <= 0 || r.left >= w || r.bottom <= 0 || r.top >= h) continue;
+      const d = Math.hypot(r.left + r.width / 2 - w / 2, r.top + r.height / 2 - h / 2);
+      const seen = found.get(el.dataset.slug);
+      if (!seen || d < seen.d) found.set(el.dataset.slug, { img, d });
+    }
+    return new Map([...found].map(([slug, { img }]) => [slug, img]));
   }
 
   const fromHash = () => (location.hash === '#list' ? 'list' : 'index');

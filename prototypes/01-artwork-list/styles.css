@@ -310,6 +310,18 @@ body {
 .is-ready[data-view="list"] .index-view {
   transition: opacity var(--long) var(--ease-in-out), visibility 0s var(--long);
 }
+/* Switching views with a morph (see setView in index.js): the browser
+   animates the snapshots, so the views swap at once underneath. Shared
+   artworks move and resize, and the rest crossfades, all long and
+   ease-in-out. */
+.is-morphing .view { transition: none !important; }
+::view-transition-group(*),
+::view-transition-old(*),
+::view-transition-new(*) {
+  animation-duration: var(--long);
+  animation-timing-function: var(--ease-in-out);
+}
+
 /* The canvas pans instead of the page scrolling */
 html[data-view="index"] { overflow: hidden; }
 html[data-view="index"] body { overscroll-behavior: none; }
