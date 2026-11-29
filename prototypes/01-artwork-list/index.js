@@ -243,12 +243,17 @@
   }
 
   // Switching morphs every artwork between views: each tile moves and
-  // shrinks into its row's thumbnail, and back, including those off screen
-  // on either side, which fly in or out past the edges. Both are the same
-  // square image at the same crop, so only position and size change. The
-  // rest of the page crossfades. Uses the View Transitions API, long and ease-in-out
-  // (see ::view-transition in styles.css); browsers without it, or with
-  // reduced motion preferred, keep the plain crossfade.
+  // shrinks into its row's thumbnail, and back. Both are the same square
+  // image at the same crop, so only position and size change. To keep it
+  // calm, images start one after another, MORPH_STAGGER apart, from the
+  // middle of the window outwards; an image whose start or end is off
+  // screen only travels to (or from) just outside the nearest edge rather
+  // than all the way; and one off screen at both ends doesn't move. The
+  // rest of the page crossfades. Uses the View
+  // Transitions API, long and ease-in-out (see ::view-transition in
+  // styles.css); browsers without it, or with reduced motion preferred,
+  // keep the plain crossfade.
+  const MORPH_STAGGER = 10;
   let morphs = 0;
   function setView(view) {
     if (root.dataset.view === view) return;
@@ -259,30 +264,80 @@
     // The hidden view keeps its layout, so both can be measured now.
     const from = images(root.dataset.view);
     const to = images(view);
-    const shared = [...from.keys()].filter((slug) => to.has(slug));
+    const w = viewW();
+    const h = viewH();
+    const seen = (r) => r.right > 0 && r.left < w && r.bottom > 0 && r.top < h;
+    const shared = [...from.keys()]
+      .filter((slug) => to.has(slug) && (seen(from.get(slug).rect) || seen(to.get(slug).rect)))
+      .sort((a, b) => from.get(a).d - from.get(b).d);
     const name = (slug) => `art-${slug}`;
-    for (const slug of shared) from.get(slug).style.viewTransitionName = name(slug);
+    for (const slug of shared) from.get(slug).img.style.viewTransitionName = name(slug);
 
     // The tiles arrive by the morph, so the entrance doesn't run as well.
     if (view === 'index') entered = true;
     const id = ++morphs;
     root.classList.add('is-morphing');
+    const ends = new Map(); // slug -> rect in the new view
     const transition = document.startViewTransition(() => {
       for (const slug of shared) {
-        from.get(slug).style.viewTransitionName = '';
-        to.get(slug).style.viewTransitionName = name(slug);
+        from.get(slug).img.style.viewTransitionName = '';
+        to.get(slug).img.style.viewTransitionName = name(slug);
       }
       apply(view);
+      for (const slug of shared) ends.set(slug, to.get(slug).img.getBoundingClientRect());
     });
+    transition.ready.then(() => retime(shared, name, from, ends)).catch(() => {});
     transition.finished.finally(() => {
-      for (const slug of shared) to.get(slug).style.viewTransitionName = '';
+      for (const slug of shared) to.get(slug).img.style.viewTransitionName = '';
       // A quick second switch starts a new morph; leave its state alone.
       if (id === morphs) root.classList.remove('is-morphing');
     });
   }
 
-  // Each artwork's image in a view. The canvas repeats, so for each
-  // artwork take the copy nearest the middle of the window.
+  // Adjust the browser's morph animations: give each artwork its place in
+  // the stagger, and pull off-screen starts and ends to just past the edge.
+  function retime(shared, name, from, ends) {
+    const bySlug = new Map();
+    for (const a of document.getAnimations()) {
+      const m = a.effect && a.effect.pseudoElement
+        && a.effect.pseudoElement.match(/^::view-transition-(group|old|new)\(art-(.+)\)$/);
+      if (!m) continue;
+      if (!bySlug.has(m[2])) bySlug.set(m[2], []);
+      bySlug.get(m[2]).push({ part: m[1], a });
+    }
+    const w = viewW();
+    const h = viewH();
+    shared.forEach((slug, i) => {
+      const parts = bySlug.get(slug);
+      if (!parts) return;
+      const group = parts.find((p) => p.part === 'group');
+      if (group) {
+        // The group's keyframes run from the old box to the new one, in the
+        // same coordinates as the page, offset by the snapshot origin.
+        const [first] = group.a.effect.getKeyframes();
+        const start = new DOMMatrix(first.transform);
+        const was = from.get(slug).rect;
+        const now = ends.get(slug);
+        const dx = start.e - was.left;
+        const dy = start.f - was.top;
+        const frame = (r, base) => {
+          const x = Math.min(Math.max(r.left, -r.width), w);
+          const y = Math.min(Math.max(r.top, -r.height), h);
+          const m = DOMMatrix.fromMatrix(base);
+          m.e = x + dx;
+          m.f = y + dy;
+          return { transform: m.toString(), width: `${r.width}px`, height: `${r.height}px` };
+        };
+        // Keep the browser's easing (ease-in-out, set on the first keyframe).
+        group.a.effect.setKeyframes([{ ...frame(was, start), easing: first.easing }, frame(now, start)]);
+      }
+      for (const { a } of parts) a.effect.updateTiming({ delay: i * MORPH_STAGGER, fill: 'both' });
+    });
+  }
+
+  // Each artwork's image in a view, with its box and distance from the
+  // middle of the window. The canvas repeats, so for each artwork take the
+  // copy nearest the middle.
   function images(view) {
     const w = viewW();
     const h = viewH();
@@ -292,12 +347,12 @@
       : document.querySelectorAll('#list .row');
     for (const el of els) {
       const img = el.querySelector('img');
-      const r = img.getBoundingClientRect();
-      const d = Math.hypot(r.left + r.width / 2 - w / 2, r.top + r.height / 2 - h / 2);
+      const rect = img.getBoundingClientRect();
+      const d = Math.hypot(rect.left + rect.width / 2 - w / 2, rect.top + rect.height / 2 - h / 2);
       const seen = found.get(el.dataset.slug);
-      if (!seen || d < seen.d) found.set(el.dataset.slug, { img, d });
+      if (!seen || d < seen.d) found.set(el.dataset.slug, { img, rect, d });
     }
-    return new Map([...found].map(([slug, { img }]) => [slug, img]));
+    return found;
   }
 
   const fromHash = () => (location.hash === '#list' ? 'list' : 'index');
