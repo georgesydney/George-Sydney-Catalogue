@@ -17,6 +17,9 @@
   --paper: #fdfcfc;
   --graphite: #242424;
   --trace: #f7f5f2;
+  --charcoal: #727272;
+  /* Body L link underline (not a Figma variable yet) */
+  --link-underline: #d2d1d1;
   /* Trace at 70%: the glass fill for the nav, buttons and hovered rows */
   --trace-glass: color-mix(in srgb, var(--trace) 70%, transparent);
 
@@ -177,11 +180,18 @@ body {
 }
 .cell-title { flex: 1 1 0; }
 
-/* Series name: Large / Body L link hover — a 1px Graphite underline.
-   Hovering it also hides the image preview (see hover() in app.js). */
+/* Series name: Body L link — always underlined, 1px in a light grey,
+   4px below the baseline (Figma text decoration offset), skipping
+   descenders, at both breakpoints. On hover the underline turns Graphite, and the
+   image preview hides (see hover() in app.js). */
+.series-link {
+  text-decoration: underline 1px var(--link-underline);
+  text-underline-offset: 4px;
+  text-decoration-skip-ink: auto;
+}
 @media (hover: hover) {
   .series-link:hover {
-    text-decoration: underline 1px var(--graphite);
+    text-decoration-color: var(--graphite);
   }
 }
 
@@ -274,12 +284,12 @@ body {
 .icon-menu { display: block; width: 32px; height: 32px; }
 
 /* Small-screen pieces, hidden on the large layout */
-.sort-control, .menu-button, .cell-dims { display: none; }
+.sort-options, .menu-button, .cell-heading, .cell-dims { display: none; }
 
 /* ---------- Small layout ---------------------------------------------------
-   Values from Figma: "Small — 393 px". Below 768px the 12-column table
-   becomes a stack: details on the left, a 100px image on the right, and the
-   column header becomes a single sort control. */
+   Values from Figma: "Artwork list — small" (393px). Below 768px the
+   12-column table becomes a stack: two lines of details on the left, a 96px
+   image on the right, and the column header becomes three sort toggles. */
 @media (max-width: 767px) {
   body { padding-bottom: 112px; } /* nav 64 + 24 below + 24 clearance */
 
@@ -293,16 +303,24 @@ body {
   .list-heading,
   .preview { display: none; }
 
-  /* Small / Label: "Title, Ascending" + chevron, a native select laid over it */
-  .sort-control {
+  /* Small / Label: Title · Year · Series toggles. The current one has a
+     filled square and a chevron for its direction. */
+  .sort-options {
     position: sticky;
     top: 0;
     z-index: 2;
     display: flex;
     align-items: center;
-    gap: var(--1x);
+    gap: var(--4x);
     padding: var(--6x);
     background: var(--paper);
+  }
+  .sort-option {
+    all: unset;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: var(--1x);
     font-family: var(--mono);
     font-size: 8px;
     line-height: var(--3x);
@@ -310,21 +328,30 @@ body {
     text-transform: uppercase;
     white-space: nowrap;
   }
-  .sort-chevron { display: block; width: 12px; height: 12px; }
-  .sort-control select {
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    opacity: 0;
-    font-size: 16px; /* stops iOS zooming on focus */
-    cursor: pointer;
+  .sort-option:focus-visible { outline: 1px solid var(--graphite); outline-offset: 4px; }
+  .sort-box {
+    display: grid;
+    place-items: center;
+    width: 12px;
+    height: 12px;
   }
-  .sort-control:has(select:focus-visible) .sort-label {
-    outline: 1px solid var(--graphite);
-    outline-offset: 4px;
+  .sort-box::before {
+    content: "";
+    width: 8px;
+    height: 8px;
+    box-sizing: border-box;
+    border: 1px solid var(--charcoal);
   }
+  .sort-option.is-sorted .sort-box::before {
+    border-color: var(--graphite);
+    background: var(--graphite);
+  }
+  .sort-chevron { display: block; width: 12px; height: 12px; visibility: hidden; }
+  .sort-option.is-sorted .sort-chevron { visibility: visible; }
+  .sort-option.is-desc .sort-chevron { transform: rotate(180deg); }
 
-  /* Rows: four lines of Small / Body S beside a 100px image, 16px apart */
+  /* Rows: "Title, Year" and dimensions in Small / Body L beside a 96px
+     image, 8px apart; rows 16px apart */
   .list {
     display: flex;
     flex-direction: column;
@@ -332,13 +359,12 @@ body {
     padding: 0 var(--6x);
   }
   .row {
-    grid-template-columns: minmax(0, 1fr) 100px;
-    /* four 20px lines; a trailing auto track takes whatever extra height
-       the 100px image needs, so the lines never spread apart */
-    grid-template-rows: repeat(4, var(--5x)) auto;
+    grid-template-columns: minmax(0, 1fr) 96px;
+    /* two 24px lines centred against the 96px image */
+    grid-template-rows: 1fr var(--6x) var(--6x) 1fr;
     column-gap: var(--2x);
     align-items: start;
-    height: auto;
+    height: 96px;
     padding: 0;
     cursor: default;
   }
@@ -347,21 +373,30 @@ body {
 
   .cell {
     grid-column: 1;
-    font-size: 13px;
-    line-height: var(--5x);
+    font-size: 15px;
+    line-height: var(--6x);
   }
-  .cell-title { grid-row: 1; }
-  .cell-year { grid-row: 2; }
-  .cell-series { grid-row: 3; }
-  .series-link:empty::before { content: "–"; }
+  .cell-title, .cell-year,
   .cell-width, .cell-height { display: none; }
-  .cell-dims { display: block; grid-row: 4; }
+  .cell-heading { display: flex; grid-row: 2; }
+  .heading-title { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+  .heading-year { flex: none; }
+  .cell-dims { display: block; grid-row: 3; }
+
+  /* Works in a series get a third line, the series name, between the
+     heading and the dimensions; works without one keep two lines. */
+  .cell-series { display: none; }
+  .row:has(.series-link:not(:empty)) {
+    grid-template-rows: 1fr repeat(3, var(--6x)) 1fr;
+  }
+  .row:has(.series-link:not(:empty)) .cell-series { display: block; grid-row: 3; }
+  .row:has(.series-link:not(:empty)) .cell-dims { grid-row: 4; }
 
   .thumb {
     grid-column: 2;
-    grid-row: 1 / span 5;
-    width: 100px;
-    height: 100px;
+    grid-row: 1 / -1;
+    width: 96px;
+    height: 96px;
   }
 
   /* Navigation: wordmark + menu in a bar up to 480px wide, then the view

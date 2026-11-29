@@ -6,7 +6,7 @@
   <title>All works — George Sydney</title>
   <link rel="preload" href="fonts/signifier-light.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="fonts/SuisseIntlMono-Regular.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="styles.css?v=22">
+  <link rel="stylesheet" href="styles.css?v=26">
 </head>
 <body>
   <header class="page-title">
@@ -24,23 +24,12 @@
       <button class="col col-width" data-key="width" type="button">Width<img class="sort-arrow" src="assets/sort-arrow.svg" alt="" width="12" height="12"></button>
       <button class="col col-height" data-key="height" type="button">Height<img class="sort-arrow" src="assets/sort-arrow.svg" alt="" width="12" height="12"></button>
     </div>
-    <!-- Small screens: one sort control in place of the column header -->
-    <label class="sort-control">
-      <span class="sort-label" id="sort-label">Title, Ascending</span>
-      <img class="sort-chevron" src="assets/sort-chevron.svg" alt="" width="12" height="12">
-      <select id="sort-select" aria-label="Sort works">
-        <option value="title:asc">Title, Ascending</option>
-        <option value="title:desc">Title, Descending</option>
-        <option value="year:desc">Year, Descending</option>
-        <option value="year:asc">Year, Ascending</option>
-        <option value="series:asc">Series, Ascending</option>
-        <option value="series:desc">Series, Descending</option>
-        <option value="width:asc">Width, Ascending</option>
-        <option value="width:desc">Width, Descending</option>
-        <option value="height:asc">Height, Ascending</option>
-        <option value="height:desc">Height, Descending</option>
-      </select>
-    </label>
+    <!-- Small screens: three sort toggles in place of the column header -->
+    <div class="sort-options" role="group" aria-label="Sort works">
+      <button class="sort-option" data-key="title" type="button"><span class="sort-box" aria-hidden="true"></span>Title<img class="sort-chevron" src="assets/sort-chevron.svg" alt="" width="12" height="12"></button>
+      <button class="sort-option" data-key="year" type="button"><span class="sort-box" aria-hidden="true"></span>Year<img class="sort-chevron" src="assets/sort-chevron.svg" alt="" width="12" height="12"></button>
+      <button class="sort-option" data-key="series" type="button"><span class="sort-box" aria-hidden="true"></span>Series<img class="sort-chevron" src="assets/sort-chevron.svg" alt="" width="12" height="12"></button>
+    </div>
     <ol class="list" id="list"></ol>
   </main>
 
@@ -71,6 +60,6 @@
   </div>
 
   <script src="artworks.js?v=23"></script>
-  <script src="app.js?v=24"></script>
+  <script src="app.js?v=25"></script>
 </body>
 </html>

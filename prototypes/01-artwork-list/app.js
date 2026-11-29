@@ -2,9 +2,8 @@
   const listEl = document.getElementById('list');
   const previewEl = document.getElementById('preview');
   const layers = [...previewEl.querySelectorAll('.preview-layer')];
-  const headers = [...document.querySelectorAll('.list-heading .col')];
-  const sortSelect = document.getElementById('sort-select');
-  const sortLabel = document.getElementById('sort-label');
+  // Column headers (large) and sort toggles (small) share one sort state.
+  const headers = [...document.querySelectorAll('.list-heading .col, .sort-option')];
 
   const collator = new Intl.Collator('en', { sensitivity: 'base', numeric: true });
   // Bump when images are re-exported, so browsers don't reuse stale copies.
@@ -46,15 +45,17 @@
       li.dataset.slug = a.slug;
       li.innerHTML = `
         <span class="lead">
-          <span class="thumb"><img src="${thumb(a)}" srcset="${thumb(a)} 128w, ${full(a)} 2048w" sizes="(max-width: 767px) 100px, 64px" alt="" loading="lazy" decoding="async"></span>
+          <span class="thumb"><img src="${thumb(a)}" srcset="${thumb(a)} 128w, ${full(a)} 2048w" sizes="(max-width: 767px) 96px, 64px" alt="" loading="lazy" decoding="async"></span>
           <span class="cell cell-title"></span>
         </span>
         <span class="cell cell-year">${a.year}</span>
         <span class="cell cell-series"><span class="series-link"></span></span>
         <span class="cell cell-width">${a.width} cm</span>
         <span class="cell cell-height">${a.height} cm</span>
+        <span class="cell cell-heading"><span class="heading-title"></span><span class="heading-year">, ${a.year}</span></span>
         <span class="cell cell-dims">${a.width} × ${a.height} cm</span>`;
       li.querySelector('.cell-title').textContent = a.title;
+      li.querySelector('.heading-title').textContent = a.title;
       li.querySelector('.series-link').textContent = a.series || '';
       frag.append(li);
     }
@@ -67,9 +68,6 @@
       h.classList.toggle('is-desc', on && sort.dir === 'desc');
       h.setAttribute('aria-sort', on ? (sort.dir === 'asc' ? 'ascending' : 'descending') : 'none');
     }
-
-    sortSelect.value = `${sort.key}:${sort.dir}`;
-    sortLabel.textContent = sortSelect.selectedOptions[0].textContent;
   }
 
   for (const h of headers) {
@@ -82,12 +80,6 @@
       syncHoverToPointer();
     });
   }
-
-  sortSelect.addEventListener('change', () => {
-    const [key, dir] = sortSelect.value.split(':');
-    sort = { key, dir };
-    render();
-  });
 
   /* ---------- Hover preview ---------- */
 
