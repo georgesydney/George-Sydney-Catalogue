@@ -257,10 +257,10 @@
   let morphs = 0;
   function setView(view) {
     if (root.dataset.view === view) return;
-    if (SWITCH === 'fade') return apply(view); // CSS does the crossfade
-    if (SWITCH === 'entrance' && root.classList.contains('is-ready')) {
+    if (SWITCH === 'load-in') {
+      // CSS does the crossfade; tiles arrive one by one on the way in.
       apply(view);
-      if (view === 'index') enterTiles(); else enterRows();
+      if (view === 'index' && root.classList.contains('is-ready')) enterTiles();
       return;
     }
     const canMorph = document.startViewTransition && !reduceMotion.matches
@@ -367,21 +367,19 @@
 
   /* ---------- Entrance ---------- */
 
-  // Items arrive one by one, a quick (50ms) apart, moving into place (long,
-  // ease-out) while fading in (long, linear). Tiles move down 16px and grow
-  // from 97%; list rows move 16px to the right, with no grow.
-  //
-  // The first time the Index is shown, its tiles on screen do this in a
-  // random order. Tiles off screen are already in place. It waits for the
-  // images (up to a moment) so tiles don't arrive empty.
+  // The first time the Index is shown, its tiles on screen arrive one by
+  // one in a random order, a quick (50ms) apart: each moves down 16px and
+  // grows from 97% (long, ease-out) while fading in (long, linear). Tiles
+  // off screen are already in place. It waits for the images (up to a
+  // moment) so tiles don't arrive empty.
   //
   // The switch between views has two versions, chosen in the URL:
   //   (default)          the morph (see setView)
-  //   ?switch=entrance   the incoming view's items arrive as above, every
-  //                      time: tiles in a random order, list rows in order
-  //                      from the top; the outgoing view fades out.
-  //   ?switch=fade       a plain crossfade, quick (50ms) and linear.
-  const SWITCHES = ['morph', 'entrance', 'fade'];
+  //   ?switch=load-in    to the Index, the tiles arrive as above, every time;
+  //                      to the list, a plain crossfade. Both views fade in
+  //                      and out quick (50ms) and linear, except the Index
+  //                      shows at once so its tiles can arrive.
+  const SWITCHES = ['morph', 'load-in'];
   const asked = new URLSearchParams(location.search).get('switch');
   const SWITCH = SWITCHES.includes(asked) ? asked : 'morph';
   root.classList.add(`switch-${SWITCH}`);
@@ -392,7 +390,6 @@
   function enter() {
     if (entered) return;
     if (isIndex()) { entered = true; enterTiles(); }
-    else if (SWITCH === 'entrance') enterRows();
   }
 
   function enterTiles() {
@@ -405,13 +402,7 @@
     for (const t of tiles) t.style.opacity = '0';
     const decoded = Promise.all(tiles.map((t) => t.firstElementChild.decode().catch(() => {})));
     const timeout = new Promise((r) => setTimeout(r, DECODE_WAIT));
-    Promise.race([decoded, timeout]).then(() => arrive(tiles, TILE_FROM));
-  }
-
-  // Rows on screen, in list order (top first).
-  function enterRows() {
-    if (reduceMotion.matches) return;
-    arrive(visible(document.querySelectorAll('#list .row')), ROW_FROM);
+    Promise.race([decoded, timeout]).then(() => arrive(tiles));
   }
 
   function visible(els) {
@@ -423,15 +414,12 @@
     });
   }
 
-  const TILE_FROM = 'translateY(-16px) scale(0.97)';
-  const ROW_FROM = 'translateX(-16px)';
-
-  function arrive(items, from) {
+  function arrive(items) {
     items.forEach((el, i) => {
       el.getAnimations().forEach((a) => a.cancel());
       const timing = { duration: LONG, delay: i * QUICK, fill: 'backwards' };
       el.animate(
-        { transform: [from, 'none'] },
+        { transform: ['translateY(-16px) scale(0.97)', 'none'] },
         { ...timing, easing: EASE_OUT },
       );
       el.animate({ opacity: [0, 1] }, { ...timing, easing: 'linear' });

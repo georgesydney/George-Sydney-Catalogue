@@ -326,20 +326,16 @@ body {
   animation-timing-function: var(--ease-in-out);
 }
 
-/* The entrance switch (?switch=entrance): the incoming view shows at once
-   for its items to arrive one by one (index.js); the outgoing view still
-   fades out. */
-.is-ready.switch-entrance[data-view="index"] .index-view,
-.is-ready.switch-entrance[data-view="list"] .list-view { transition: none; }
-
-/* The fade switch (?switch=fade): a plain crossfade, quick and linear */
-.is-ready.switch-fade .view {
+/* The load-in switch (?switch=load-in): a quick, linear crossfade, except
+   the Index shows at once so its tiles can arrive one by one (index.js). */
+.is-ready.switch-load-in .view {
   transition: opacity var(--quick) linear, visibility 0s;
 }
-.is-ready.switch-fade[data-view="index"] .list-view,
-.is-ready.switch-fade[data-view="list"] .index-view {
+.is-ready.switch-load-in[data-view="index"] .list-view,
+.is-ready.switch-load-in[data-view="list"] .index-view {
   transition: opacity var(--quick) linear, visibility 0s var(--quick);
 }
+.is-ready.switch-load-in[data-view="index"] .index-view { transition: none; }
 
 /* The canvas pans instead of the page scrolling */
 html[data-view="index"] { overflow: hidden; }
