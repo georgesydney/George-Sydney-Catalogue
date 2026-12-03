@@ -1,39 +1,22 @@
 <!doctype html>
-<html lang="en" class="page-home">
+<html lang="en" class="page-home" data-page="gallery">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>George Sydney</title>
   <link rel="preload" href="fonts/signifier-light.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="fonts/SuisseIntlMono-Regular.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="styles.css?v=39">
+  <link rel="stylesheet" href="styles.css?v=40">
 </head>
 <body>
-  <!-- Home: an endless canvas of artwork tiles -->
+  <!-- Gallery: an endless canvas of artwork tiles -->
   <script>if (location.hash === '#list') location.replace('works.html');</script>
   <div class="index-view" id="index-view" aria-label="Artworks" tabindex="-1">
     <div class="canvas" id="canvas"></div>
   </div>
 
-  <nav class="nav" id="nav" aria-label="Main">
-    <div class="nav-bar">
-      <a class="wordmark" href="index.html" aria-label="George Sydney, home"><img src="assets/george-sydney.svg" alt="" width="127" height="10"></a>
-      <ul class="pages" id="nav-pages">
-        <li><a class="link" href="works.html"><span class="bracket">[</span><span>Index</span><span class="bracket">]</span></a></li>
-        <li><a class="link"><span class="bracket">[</span><span>Series</span><span class="bracket">]</span></a></li>
-        <li><a class="link"><span class="bracket">[</span><span>About</span><span class="bracket">]</span></a></li>
-        <li><a class="link"><span class="bracket">[</span><span>Contact</span><span class="bracket">]</span></a></li>
-      </ul>
-      <!-- Small screens: opens the pages, and becomes a close button -->
-      <button class="menu-button" id="menu-button" type="button" aria-expanded="false" aria-controls="nav-pages" aria-label="Menu">
-        <span class="menu-line" aria-hidden="true"></span>
-        <span class="menu-line" aria-hidden="true"></span>
-      </button>
-    </div>
-  </nav>
-
   <script src="artworks.js?v=23"></script>
-  <script src="index.js?v=19"></script>
-  <script src="nav.js?v=1"></script>
+  <script src="site.js?v=1"></script>
+  <script src="index.js?v=20"></script>
 </body>
 </html>

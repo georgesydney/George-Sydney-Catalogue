@@ -1,4 +1,5 @@
-/* Values from Figma: "Protoype" section, Artwork list — default / hover */
+/* Values from Figma: "Site overview" section (large pages) and the earlier
+   "Protoype" section (small layout, motion). */
 
 @font-face {
   font-family: "Signifier";
@@ -72,17 +73,44 @@ body {
   font-weight: 300;
   font-feature-settings: "onum" 1, "pnum" 1;
   -webkit-font-smoothing: antialiased;
-  /* room so the last rows clear the fixed nav */
-  padding-bottom: 160px;
 }
 
-/* Large / Heading L */
-.page-title { padding: var(--8x) var(--8x) var(--16x); }
-.page-title h1 {
-  margin: 0;
+h1, h2, h3, p { margin: 0; font: inherit; }
+
+/* Large / Body */
+.page-works body, .page-series body, .page-about body {
+  font-size: 15px;
+  line-height: var(--5x);
+}
+
+/* Large / Heading L: every page header is 104px (32 + 40 + 32) */
+.page-header { padding: var(--8x); }
+.page-header h1 {
   font-size: 32px;
   line-height: var(--10x);
-  font-weight: 300;
+}
+
+/* Large / Label */
+.label {
+  font-family: var(--mono);
+  font-size: 9px;
+  line-height: var(--3x);
+  letter-spacing: 0.36px;
+  text-transform: uppercase;
+}
+
+/* Large / Body link: always underlined, 1px in a light grey, 4px below the
+   baseline, skipping descenders. On hover the underline turns Graphite. */
+.text-link, .series-link {
+  color: inherit;
+  text-decoration: underline 1px var(--link-underline);
+  text-underline-offset: 4px;
+  text-decoration-skip-ink: auto;
+  transition: text-decoration-color var(--standard) linear;
+}
+.text-link:focus-visible, .series-link:focus-visible { outline: 1px solid var(--graphite); outline-offset: 4px; }
+@media (hover: hover) {
+  .text-link:hover, .series-link:hover { text-decoration-color: var(--graphite); }
 }
 
 /* Column header — sticky on scroll (Figma annotation) */
@@ -94,6 +122,7 @@ body {
   grid-template-columns: var(--grid);
   column-gap: var(--gutter);
   align-items: center;
+  /* 56px: Figma "Attributes" */
   padding: var(--8x) var(--8x) var(--3x);
   background: var(--paper);
 }
@@ -118,18 +147,20 @@ body {
 
 /* Column placement — identical for header and rows so they align.
    (Kept after .col, whose `all: unset` would otherwise clear it.)
-   Image is fixed; title fills the rest of columns 1–6. */
+   Image is fixed; title fills the rest of columns 1–5 (484px at 1440).
+   Year 1 column, then Series, Size and Availability 2 each. */
 .lead {
-  grid-column: 1 / span 6;
+  grid-column: 1 / span 5;
   display: flex;
   align-items: center;
   gap: var(--gutter);
   min-width: 0;
 }
-.col-year, .cell-year { grid-column: 7 / span 1; }
-.col-series, .cell-series { grid-column: 8 / span 3; }
-.col-width, .cell-width { grid-column: 11 / span 1; }
-.col-height, .cell-height { grid-column: 12 / span 1; }
+.col-year, .cell-year { grid-column: 6 / span 1; }
+.col-series, .cell-series { grid-column: 7 / span 2; }
+.col-size, .cell-size { grid-column: 9 / span 2; }
+.col-availability, .cell-availability { grid-column: 11 / span 2; }
+.col-availability { cursor: default; }
 
 .col:focus-visible { outline: 1px solid var(--graphite); outline-offset: 4px; }
 
@@ -138,13 +169,13 @@ body {
 .col.is-desc .sort-arrow { transform: rotate(180deg); }
 
 /* List */
-/* Rows are 64px with 8px between them (Figma "Artwork list item"). The gap
+/* Rows are 64px with 8px between them (Figma "Artwork index item"). The gap
    is split into each row's own padding so the pointer never falls "between"
    rows and the preview doesn't flicker when moving down the list. */
 .list {
   list-style: none;
   margin: 0;
-  padding: calc(var(--8x) - var(--row-gap) / 2) var(--8x) 0;
+  padding: var(--4x) var(--8x) var(--8x);
 }
 
 .row {
@@ -173,31 +204,17 @@ body {
 }
 .row.is-active::before { opacity: 1; }
 
-/* Large / Body L */
+/* Large / Body */
 .cell {
   min-width: 0;
-  font-size: 17px;
-  line-height: var(--6x);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
 .cell-title { flex: 1 1 0; }
 
-/* Series name: Body L link — always underlined, 1px in a light grey,
-   4px below the baseline (Figma text decoration offset), skipping
-   descenders, at both breakpoints. On hover the underline turns Graphite, and the
-   image preview hides (see hover() in app.js). */
-.series-link {
-  text-decoration: underline 1px var(--link-underline);
-  text-underline-offset: 4px;
-  text-decoration-skip-ink: auto;
-}
-@media (hover: hover) {
-  .series-link:hover {
-    text-decoration-color: var(--graphite);
-  }
-}
+/* Series name: a Body link to its series page. Over it the image preview
+   hides (see hover() in app.js). */
 
 /* Each image is a square render of its Figma box: the artwork already sits
    at its exact inset crop, keeping works proportional to each other. */
@@ -262,9 +279,9 @@ body {
   padding: 0;
   display: flex;
   align-items: center;
-  gap: var(--2x);
-  font-size: 17px;
-  line-height: var(--6x);
+  gap: 2px;
+  font-size: 15px;
+  line-height: var(--5x);
   white-space: nowrap;
 }
 /* Pages: the current one sits in brackets. On hover the others show
@@ -272,7 +289,7 @@ body {
 .link {
   display: flex;
   align-items: center;
-  gap: var(--1x);
+  gap: 2px;
   color: inherit;
   text-decoration: none;
 }
@@ -339,6 +356,217 @@ body {
   .index-view:not(.is-panning) .tile:hover img { transform: scale(1.03); }
 }
 
+/* ---------- Footer -------------------------------------------------------
+   284px: 64 above, 128 below so the fixed nav sits in its bottom padding.
+   Sales takes columns 1–6, Contact 7–9 and Follow 10–12. */
+.footer {
+  display: flex;
+  flex-direction: column;
+  gap: var(--8x);
+  padding: var(--16x) var(--8x) 128px;
+}
+.footer-row {
+  display: grid;
+  grid-template-columns: var(--grid);
+  column-gap: var(--gutter);
+  align-items: start;
+}
+.footer-group { display: flex; flex-direction: column; gap: var(--2x); }
+.footer-sales { grid-column: 1 / span 6; }
+.footer-contact { grid-column: 7 / span 3; }
+.footer-follow { grid-column: 10 / span 3; }
+.link-row { display: flex; flex-wrap: wrap; gap: 0 var(--3x); }
+
+/* ---------- Artwork images outside the Gallery ------------------------------
+   The same square tile renders as the Gallery, filling their slot. Linked
+   ones grow 100% → 103% on hover (long, ease-in-out), as Gallery tiles do. */
+.art {
+  display: block;
+  aspect-ratio: 1;
+  min-width: 0;
+}
+.art img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  transition: transform var(--long) var(--ease-in-out);
+}
+@media (hover: hover) {
+  a:hover > .art img, a.art:hover img { transform: scale(1.03); }
+}
+a:focus-visible { outline: 1px solid var(--graphite); outline-offset: 4px; }
+
+/* ---------- Series listing ---------------------------------------------------
+   Each series: Heading S title, "N works ›", then six works in a row, 16px
+   apart. Series sit 64px apart. */
+.series-listing {
+  display: flex;
+  flex-direction: column;
+  gap: var(--16x);
+  padding: var(--8x);
+}
+.series-item {
+  display: flex;
+  flex-direction: column;
+  gap: var(--4x);
+}
+.series-item-text {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--1x);
+  color: inherit;
+  text-decoration: none;
+}
+/* Small / Heading S */
+.series-item-title {
+  font-size: 20px;
+  line-height: var(--8x);
+}
+.series-count {
+  display: flex;
+  align-items: center;
+  gap: var(--1x);
+}
+/* The 8px chevron sits 8px down the 20px line, by the x-height */
+.chevron {
+  display: block;
+  width: 8px;
+  height: 8px;
+  flex: none;
+  transition: transform var(--standard) var(--ease-in-out);
+}
+.series-count .chevron { margin-top: var(--1x); }
+@media (hover: hover) {
+  .series-item-text:hover .series-count .chevron { transform: translateX(2px); }
+}
+.series-works {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: var(--gutter);
+}
+
+/* ---------- Series -----------------------------------------------------------
+   Header: the title in columns 1–4, the introduction in columns 9–12. Then
+   the works four across (332px at 1440), 64px between rows. */
+.series-header {
+  display: grid;
+  grid-template-columns: var(--grid);
+  column-gap: var(--gutter);
+  align-items: start;
+}
+.series-header h1 { grid-column: 1 / span 4; }
+.series-intro {
+  grid-column: 9 / span 4;
+  display: flex;
+  flex-direction: column;
+  gap: var(--4x);
+  padding-top: var(--4x);
+}
+.series-meta { display: flex; gap: var(--2x); white-space: nowrap; }
+.series-intro-body {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--1x);
+  padding-right: var(--8x);
+}
+/* Three lines, then "more" opens the rest (long, ease-in-out) */
+.series-intro-text {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  overflow: hidden;
+  max-height: calc(3 * var(--5x));
+  transition: max-height var(--long) var(--ease-in-out);
+}
+.series-intro.is-open .series-intro-text {
+  -webkit-line-clamp: unset;
+}
+.more {
+  all: unset;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: var(--1x);
+}
+.more:focus-visible { outline: 1px solid var(--graphite); outline-offset: 4px; }
+.series-intro.is-open .more .chevron { transform: rotate(180deg); }
+
+.works-grid {
+  list-style: none;
+  margin: 0;
+  padding: var(--8x) var(--8x) var(--16x);
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--16x) var(--gutter);
+}
+.work-card { display: flex; flex-direction: column; }
+.work-caption { padding-top: var(--4x); }
+
+/* ---------- About ------------------------------------------------------------
+   Text on the left (labels in columns 1–2, copy in 3–6), the portrait in
+   columns 9–12, held in view while the text scrolls. Then four studio
+   photos and the footer. */
+.about {
+  display: grid;
+  grid-template-columns: var(--grid);
+  column-gap: var(--gutter);
+  align-items: start;
+  padding: 0 var(--8x);
+}
+.about-text {
+  grid-column: 1 / span 6;
+  display: flex;
+  flex-direction: column;
+  gap: var(--16x);
+  padding-bottom: 128px;
+}
+.about .page-header { padding-left: 0; padding-right: 0; }
+.about-blocks { display: flex; flex-direction: column; gap: var(--8x); }
+.text-block {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  column-gap: var(--gutter);
+  align-items: start;
+}
+/* The label's 12px line sits on the body's first baseline */
+.text-block .label {
+  grid-column: 1 / span 2;
+  padding: 6px 0 2px;
+}
+.text-block-body {
+  grid-column: 3 / span 4;
+  padding-right: var(--8x);
+}
+.text-block-body p + p { margin-top: var(--3x); }
+.stack { display: flex; flex-direction: column; align-items: flex-start; }
+
+.about-portrait {
+  grid-column: 9 / span 4;
+  position: sticky;
+  top: 0;
+  padding: var(--8x) 0 128px;
+}
+.about-portrait img,
+.about-photos img {
+  display: block;
+  width: 100%;
+  height: auto;
+  object-fit: cover;
+}
+.about-portrait img { aspect-ratio: 448 / 672; }
+.about-photos {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--gutter);
+  padding: 0 var(--8x);
+}
+.about-photos img { aspect-ratio: 3 / 4; }
+
 /* Small-screen pieces, hidden on the large layout */
 .sort-options, .menu-button, .cell-heading, .cell-dims { display: none; }
 
@@ -347,11 +575,9 @@ body {
    12-column table becomes a stack: two lines of details on the left, a 96px
    image on the right, and the column header becomes three sort toggles. */
 @media (max-width: 767px) {
-  body { padding-bottom: 112px; } /* nav 64 + 24 below + 24 clearance */
-
   /* Small / Heading L, tighter page margins */
-  .page-title { padding: var(--6x) var(--6x) var(--12x); }
-  .page-title h1 {
+  .page-header { padding: var(--6x) var(--6x) var(--12x); }
+  .page-header h1 {
     font-size: 24px;
     line-height: var(--8x);
   }
@@ -433,7 +659,7 @@ body {
     line-height: var(--6x);
   }
   .cell-title, .cell-year,
-  .cell-width, .cell-height { display: none; }
+  .cell-size, .cell-availability { display: none; }
   .cell-heading { display: flex; grid-row: 2; }
   .heading-title { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
   .heading-year { flex: none; }
@@ -442,11 +668,11 @@ body {
   /* Works in a series get a third line, the series name, between the
      heading and the dimensions; works without one keep two lines. */
   .cell-series { display: none; }
-  .row:has(.series-link:not(:empty)) {
+  .row:has(.series-link) {
     grid-template-rows: 1fr repeat(3, var(--6x)) 1fr;
   }
-  .row:has(.series-link:not(:empty)) .cell-series { display: block; grid-row: 3; }
-  .row:has(.series-link:not(:empty)) .cell-dims { grid-row: 4; }
+  .row:has(.series-link) .cell-series { display: block; grid-row: 3; }
+  .row:has(.series-link) .cell-dims { grid-row: 4; }
 
   .thumb {
     grid-column: 2;
@@ -501,6 +727,7 @@ body {
     gap: var(--4x);
     padding: var(--3x) 0;
     font-size: 15px;
+    line-height: var(--6x);
     opacity: 0;
     visibility: hidden;
     transition: opacity var(--standard) linear, visibility 0s var(--standard);
@@ -510,6 +737,31 @@ body {
     visibility: visible;
     transition: opacity var(--standard) linear var(--standard), visibility 0s;
   }
+
+  /* Other pages: the large layouts, folded down */
+  .footer { padding: var(--12x) var(--6x) 112px; }
+  .footer-row { grid-template-columns: 1fr 1fr; row-gap: var(--6x); }
+  .footer-sales { grid-column: 1 / -1; }
+  .footer-contact { grid-column: 1; }
+  .footer-follow { grid-column: 2; }
+
+  .series-listing { padding: 0 var(--6x) var(--6x); gap: var(--12x); }
+  .series-works { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--2x); }
+  .series-works li:nth-child(n+4) { display: none; }
+
+  .series-header { grid-template-columns: 1fr; row-gap: var(--4x); }
+  .series-header h1, .series-intro { grid-column: 1; }
+  .series-intro { padding-top: 0; }
+  .series-intro-body { padding-right: 0; }
+  .works-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--8x) var(--2x); padding: 0 var(--6x) var(--12x); }
+
+  .about { display: flex; flex-direction: column; padding: 0 var(--6x); }
+  .about-portrait { order: -1; position: static; padding: var(--6x) 0 0; width: 100%; }
+  .about-text { padding-bottom: var(--12x); gap: 0; }
+  .about .page-header { padding: var(--6x) 0 var(--8x); }
+  .text-block { grid-template-columns: 1fr; row-gap: var(--2x); }
+  .text-block .label, .text-block-body { grid-column: 1; padding-right: 0; }
+  .about-photos { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--2x); padding: 0 var(--6x); }
 
   .menu-button {
     all: unset;
