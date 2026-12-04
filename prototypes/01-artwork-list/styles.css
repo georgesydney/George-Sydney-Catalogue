@@ -254,7 +254,7 @@ h1, h2, h3, p { margin: 0; font: inherit; }
   z-index: 4;
   left: 50%;
   bottom: 0;
-  width: 640px;
+  width: 600px;
   transform: translateX(-50%);
   padding-bottom: var(--8x);
 }
