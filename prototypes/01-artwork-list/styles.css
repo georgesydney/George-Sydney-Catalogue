@@ -285,7 +285,8 @@ h1, h2, h3, p { margin: 0; font: inherit; }
   white-space: nowrap;
 }
 /* Pages: the current one sits in brackets. On hover the others show
-   theirs at 40% (standard, linear). */
+   theirs at 40% (standard, linear). On a series detail page Series is the
+   current section, not the page, so its brackets drop to 40% on hover. */
 .link {
   display: flex;
   align-items: center;
@@ -297,7 +298,8 @@ h1, h2, h3, p { margin: 0; font: inherit; }
 .link .bracket { opacity: 0; transition: opacity var(--standard) linear; }
 .link.is-current .bracket { opacity: 1; }
 @media (hover: hover) {
-  .link:not(.is-current):hover .bracket { opacity: 0.4; }
+  .link:not(.is-current):hover .bracket,
+  .link.is-section:hover .bracket { opacity: 0.4; }
 }
 
 /* Moving between pages: browsers that support it crossfade the pages

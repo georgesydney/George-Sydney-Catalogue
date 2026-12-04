@@ -19,6 +19,9 @@ const SITE = (() => {
     ],
   };
   const current = document.documentElement.dataset.page;
+  // A series detail page (series.html?s=…) sits inside Series rather than
+  // being it, so its link stays current but can still be followed back.
+  const inSection = current === 'series' && new URLSearchParams(location.search).has('s');
 
   /* ---------- Helpers ---------- */
 
@@ -69,7 +72,9 @@ const SITE = (() => {
       <ul class="pages" id="nav-pages">
         ${PAGES.map((p) => {
           const on = p.key === current;
-          return `<li><a class="link${on ? ' is-current' : ''}" href="${p.href}"${on ? ' aria-current="page"' : ''}><span class="bracket">[</span><span>${p.label}</span><span class="bracket">]</span></a></li>`;
+          const cls = on ? (inSection ? ' is-current is-section' : ' is-current') : '';
+          const aria = on ? ` aria-current="${inSection ? 'true' : 'page'}"` : '';
+          return `<li><a class="link${cls}" href="${p.href}"${aria}><span class="bracket">[</span><span>${p.label}</span><span class="bracket">]</span></a></li>`;
         }).join('')}
       </ul>
       <!-- Small screens: opens the pages, and becomes a close button -->
