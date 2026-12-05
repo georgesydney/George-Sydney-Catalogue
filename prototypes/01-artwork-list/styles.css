@@ -78,7 +78,7 @@ body {
 h1, h2, h3, p { margin: 0; font: inherit; }
 
 /* Large / Body */
-.page-works body, .page-series body, .page-about body {
+.page-list body, .page-series body, .page-about body {
   font-size: 15px;
   line-height: var(--5x);
 }
@@ -271,7 +271,7 @@ h1, h2, h3, p { margin: 0; font: inherit; }
   overflow: clip;
 }
 .wordmark { display: block; }
-.wordmark img { display: block; width: 126.842px; height: 10px; }
+.wordmark img { display: block; width: 114.158px; height: 9px; } /* 90% of the SVG's 126.842 × 10 */
 .wordmark:focus-visible { outline: 1px solid var(--graphite); outline-offset: 4px; }
 .pages {
   list-style: none;
@@ -379,9 +379,9 @@ h1, h2, h3, p { margin: 0; font: inherit; }
 .footer-follow { grid-column: 10 / span 3; }
 .link-row { display: flex; flex-wrap: wrap; gap: 0 var(--3x); }
 
-/* ---------- Artwork images outside the Gallery ------------------------------
-   The same square tile renders as the Gallery, filling their slot. Linked
-   ones grow 100% → 103% on hover (long, ease-in-out), as Gallery tiles do. */
+/* ---------- Artwork images outside the Works grid -------------------------
+   The same square tile renders as the Works grid, filling their slot. Linked
+   ones grow 100% → 103% on hover (long, ease-in-out), as Works grid tiles do. */
 .art {
   display: block;
   aspect-ratio: 1;
@@ -715,7 +715,7 @@ a:focus-visible { outline: 1px solid var(--graphite); outline-offset: 4px; }
   .wordmark {
     position: absolute;
     left: var(--8x); /* 20px bar padding + 12px */
-    bottom: 27px;    /* centred in the closed 64px bar */
+    bottom: 27.5px;  /* centred in the closed 64px bar */
     transition: opacity var(--standard) linear var(--standard);
   }
   .nav.is-open .wordmark {

@@ -1,11 +1,11 @@
 // Shared pieces for every page: the nav bar, the footer and a few helpers.
 // Values from Figma: "Site overview" section (Nav, Footer). Each page sets
-// <html data-page="gallery|index|series|about"> so its link is shown as
+// <html data-page="works|index|series|about"> so its link is shown as
 // current, and leaves a <footer id="footer"> where the footer goes.
 const SITE = (() => {
   const PAGES = [
-    { key: 'gallery', label: 'Gallery', href: 'index.html' },
-    { key: 'index', label: 'Index', href: 'works.html' },
+    { key: 'works', label: 'Works', href: 'index.html' },
+    { key: 'index', label: 'Index', href: 'list.html' },
     { key: 'series', label: 'Series', href: 'series.html' },
     { key: 'about', label: 'About', href: 'about.html' },
   ];
@@ -68,7 +68,7 @@ const SITE = (() => {
   nav.setAttribute('aria-label', 'Main');
   nav.innerHTML = `
     <div class="nav-bar">
-      <a class="wordmark" href="index.html" aria-label="George Sydney, home"><img src="assets/george-sydney.svg" alt="" width="127" height="10"></a>
+      <a class="wordmark" href="index.html" aria-label="George Sydney, home"><img src="assets/george-sydney.svg" alt="" width="114" height="9"></a>
       <ul class="pages" id="nav-pages">
         ${PAGES.map((p) => {
           const on = p.key === current;
