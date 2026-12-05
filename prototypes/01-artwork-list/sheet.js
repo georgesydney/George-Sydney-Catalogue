@@ -19,8 +19,11 @@ const SHEET = (() => {
   const pageUrl = document.baseURI;           // the page behind the sheet
   const siteUrl = new URL('.', pageUrl).href; // the folder the pages are in
 
-  const STANDARD = 200;
-  const QUICK = 50;
+  // Motion tokens, read from styles.css so they stay in step with it
+  const tokens = getComputedStyle(root);
+  const LONG = parseFloat(tokens.getPropertyValue('--long'));
+  const EASE_IN_OUT = tokens.getPropertyValue('--ease-in-out').trim();
+  const QUICK = parseFloat(tokens.getPropertyValue('--quick'));
   const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
 
   let context = null; // { name, order }
@@ -100,18 +103,36 @@ const SHEET = (() => {
     if (isOpen()) return;
     opener = document.activeElement;
     closeMenu();
-    sheet.getAnimations().forEach((an) => an.cancel());
-    sheet.hidden = false;
-    sheet.scrollTop = 0;
+    const closing = slide && slide.playState === 'running';
+    if (!closing) {
+      sheet.hidden = false;
+      sheet.scrollTop = 0;
+    }
     root.classList.add('has-sheet');
     nav.classList.add('is-sheet');
-    if (animate && !reduceMotion.matches) {
-      // In: standard, linear
-      sheet.animate({ opacity: [0, 1] }, { duration: STANDARD, easing: 'linear' });
-    }
+    if (animate && !reduceMotion.matches) slideSheet(true);
+    else if (slide) { slide.cancel(); slide = null; }
     sheet.focus({ preventScroll: true });
     warmNeighbours();
     document.dispatchEvent(new CustomEvent('sheetchange', { detail: { open: true } }));
+  }
+
+  // The sheet slides up from below the window, under the nav, and back down
+  // on closing (long, ease-in-out). Closing part way in turns it round from
+  // where it is, and so does opening part way out.
+  let slide = null;
+  function slideSheet(open) {
+    if (slide && slide.playState === 'running') {
+      if (slide.opening !== open) { slide.reverse(); slide.opening = open; }
+      return slide.finished;
+    }
+    if (slide) slide.cancel();
+    slide = sheet.animate(
+      { transform: ['translateY(100%)', 'none'] },
+      { duration: LONG, easing: EASE_IN_OUT, direction: open ? 'normal' : 'reverse', fill: 'both' },
+    );
+    slide.opening = open;
+    return slide.finished;
   }
 
   function hide() {
@@ -119,13 +140,14 @@ const SHEET = (() => {
     root.classList.remove('has-sheet');
     nav.classList.remove('is-sheet');
     const done = () => {
-      if (isOpen()) return; // opened again while fading out
+      if (isOpen()) return; // opened again on the way out
       sheet.hidden = true;
       galleryEl.replaceChildren();
       current = null;
+      if (slide) { slide.cancel(); slide = null; }
     };
     if (reduceMotion.matches) done();
-    else sheet.animate({ opacity: [1, 0] }, { duration: STANDARD, easing: 'linear' }).finished.then(done);
+    else slideSheet(false).then(done, () => {});
     if (opener && opener.isConnected && opener !== document.body) opener.focus({ preventScroll: true });
     opener = null;
     document.dispatchEvent(new CustomEvent('sheetchange', { detail: { open: false } }));
