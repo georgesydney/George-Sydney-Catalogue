@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>George Sydney</title>
+  <!-- An open artwork's address (<site>/<context>/<slug>, see sheet.js) isn't
+       a file, so GitHub Pages serves this page for it. It sends the address on
+       to the page it was opened from, which opens the sheet:
+         works/<slug>    → index.html?a=<slug>
+         list/<slug>     → list.html?a=<slug>
+         series/<slug>   → series.html?a=<slug>
+         <series>/<slug> → series.html?s=<series>&a=<slug> -->
+  <script>
+    (() => {
+      const PAGES = { works: 'index.html', list: 'list.html', series: 'series.html' };
+      const parts = location.pathname.replace(/\/+$/, '').split('/');
+      const slug = parts.pop() || '';
+      const context = parts.pop() || '';
+      const site = `${parts.join('/')}/`;
+      const ok = /^[a-z0-9-]+$/;
+      if (!ok.test(context) || !ok.test(slug)) return;
+      const page = PAGES[context] || `series.html?s=${context}`;
+      location.replace(`${site}${page}${page.includes('?') ? '&' : '?'}a=${slug}`);
+    })();
+  </script>
+  <style>
+    body { margin: 0; padding: 32px; background: #fdfcfc; color: #242424; font: 300 15px/20px Georgia, serif; }
+    a { color: inherit; }
+  </style>
+</head>
+<body>
+  <p>Page not found. <a href="/">George Sydney</a></p>
+</body>
+</html>

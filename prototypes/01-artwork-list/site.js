@@ -82,6 +82,12 @@ const SITE = (() => {
         <span class="menu-line" aria-hidden="true"></span>
         <span class="menu-line" aria-hidden="true"></span>
       </button>
+      <!-- With an artwork open, the bar shrinks to these (see sheet.js) -->
+      <div class="sheet-controls" id="sheet-controls">
+        <button class="icon-button" type="button" data-sheet="prev" aria-label="Previous work"><img src="assets/chevron-left-large.svg" alt="" width="24" height="24"></button>
+        <button class="icon-button" type="button" data-sheet="close" aria-label="Close"><span class="icon-ex" aria-hidden="true"></span></button>
+        <button class="icon-button" type="button" data-sheet="next" aria-label="Next work"><img src="assets/chevron-right-large.svg" alt="" width="24" height="24"></button>
+      </div>
     </div>`;
   document.body.append(nav);
 
@@ -110,10 +116,8 @@ const SITE = (() => {
 
   /* ---------- Footer ---------- */
 
-  const footer = document.getElementById('footer');
-  if (footer) {
-    footer.className = 'footer';
-    footer.innerHTML = `
+  // Also used at the foot of the artwork sheet.
+  const footerHTML = `
       <div class="footer-row">
         <div class="footer-group footer-sales">
           <h2 class="label">Sales</h2>
@@ -129,7 +133,11 @@ const SITE = (() => {
         </div>
       </div>
       <p>© George Sydney 2020–2026</p>`;
+  const footer = document.getElementById('footer');
+  if (footer) {
+    footer.className = 'footer';
+    footer.innerHTML = footerHTML;
   }
 
-  return { esc, seriesSlug, seriesHref, tileSrc, tileSrcset, allSeries, LINKS };
+  return { esc, seriesSlug, seriesHref, tileSrc, tileSrcset, allSeries, LINKS, footerHTML, closeMenu: () => setOpen(false) };
 })();

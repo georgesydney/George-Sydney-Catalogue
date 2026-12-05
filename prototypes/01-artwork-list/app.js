@@ -198,6 +198,17 @@
   }
   addEventListener('scroll', () => requestAnimationFrame(syncHoverToPointer), { passive: true });
 
+  /* ---------- Artwork sheet ---------- */
+
+  // A row opens its work, in the list's current order; the series name
+  // still goes to its series.
+  SHEET.register({ name: 'list', order: () => sorted().map((a) => a.slug) });
+  listEl.addEventListener('click', (e) => {
+    const row = e.target.closest('.row');
+    if (row && !e.target.closest('a')) SHEET.open(row.dataset.slug);
+  });
+  document.addEventListener('sheetchange', (e) => { if (e.detail.open) hide(); });
+
   /* ---------- Go ---------- */
 
   render();

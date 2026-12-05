@@ -186,11 +186,14 @@
 
   viewEl.addEventListener('pointerdown', (e) => {
     if (e.button !== 0) return;
+    // A press that stops a glide only stops it; it doesn't open the tile.
+    const gliding = glide !== 0;
     stop();
     pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
     viewEl.setPointerCapture(e.pointerId);
     if (pointers.size === 1) {
-      drag = { id: e.pointerId, sx: e.clientX, sy: e.clientY, lx: e.clientX, ly: e.clientY, moved: false, samples: [] };
+      const tile = !gliding && e.target.closest('.tile');
+      drag = { id: e.pointerId, sx: e.clientX, sy: e.clientY, lx: e.clientX, ly: e.clientY, moved: false, samples: [], tile };
     } else if (pointers.size === 2) {
       // A second finger turns the drag into a pinch.
       drag = null;
@@ -232,9 +235,11 @@
       return;
     }
     if (!drag || e.pointerId !== drag.id) return;
-    const { samples, moved } = drag;
+    const { samples, moved, tile } = drag;
     drag = null;
     viewEl.classList.remove('is-panning');
+    // A press that didn't become a drag opens the work.
+    if (!moved && tile && e.type === 'pointerup') { SHEET.open(tile.dataset.slug); return; }
     if (!moved || samples.length < 2) return;
     // Velocity over the last ~100ms of the drag, in px/ms.
     const a = samples[0];
@@ -401,7 +406,7 @@
   const KEYS = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] };
   addEventListener('keydown', (e) => {
     const dir = KEYS[e.key];
-    if (!dir || drag || e.metaKey || e.ctrlKey || e.altKey) return;
+    if (!dir || drag || SHEET.isOpen() || e.metaKey || e.ctrlKey || e.altKey) return;
     e.preventDefault();
     // Presses during a move add to where it is heading.
     const tx = (tween ? tween.tx : x) + dir[0] * pitch;
@@ -489,6 +494,8 @@
 
   /* ---------- Go ---------- */
 
+  // Previous / next in the sheet go along the rows of the block.
+  SHEET.register({ name: 'works', order: () => order.map((a) => a.slug) });
   layout();
   enterTiles();
   let resizeFrame = 0;
