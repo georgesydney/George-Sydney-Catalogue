@@ -32,8 +32,16 @@
   function metrics() {
     const { columns, gutter, margin } = small.matches ? GRIDS.small : GRIDS.large;
     const column = (viewW() - 2 * margin - (columns - 1) * gutter) / columns;
-    return { tile: SPAN * column + (SPAN - 1) * gutter, gap: gutter };
+    return { tile: zoom * (SPAN * column + (SPAN - 1) * gutter), gap: gutter };
   }
+
+  // Pinch zoom (Figma: "Zoom" section). At 1440 the tiles go from 340px
+  // down to 200px and up to 600px; the gap stays the gutter. The small
+  // layout zooms by the same amounts. There's nothing on screen for it:
+  // it's there for anyone who pinches out of habit.
+  const ZOOM_MIN = 200 / 340;
+  const ZOOM_MAX = 600 / 340;
+  let zoom = 1;
   const viewW = () => root.clientWidth;
   const viewH = () => root.clientHeight;
 
@@ -49,8 +57,9 @@
   // windows on 2x screens). `sizes` is the tile width from the grid above.
   const tileSrc = (a) => `images/${a.slug}-tile.webp?v=1`;
   const tileSrcset = (a) => `${tileSrc(a)} 720w, images/${a.slug}-tile-large.webp?v=1 1440w`;
-  const TILE_SIZES = '(max-width: 767px) calc((100vw - 8px) / 2 - 8px), calc((100vw - 16px) / 4 - 16px)';
+  const TILE_SMALL = 720;
 
+  let tileW = 0;   // tile width
   let pitch = 0;   // tile + gap
   let blockW = 0;  // one repeat of the block
   let blockH = 0;
@@ -69,7 +78,7 @@
       tile.style.left = `calc(var(--pitch) * ${i % COLS})`;
       tile.style.top = `calc(var(--pitch) * ${Math.floor(i / COLS)})`;
       const img = document.createElement('img');
-      img.sizes = TILE_SIZES;
+      img.sizes = `${Math.ceil(tileW)}px`;
       img.srcset = tileSrcset(a);
       img.src = tileSrc(a);
       img.alt = a.title;
@@ -100,20 +109,39 @@
     canvasEl.replaceChildren(frag);
   }
 
-  let lastW = 0;
-  let lastH = 0;
-  function layout() {
+  function setPitch() {
     const { tile, gap } = metrics();
-    const first = !pitch;
-    // Keep the same spot centred, in tiles, as the tiles resize.
-    const cx = (x + lastW / 2) / pitch;
-    const cy = (y + lastH / 2) / pitch;
+    tileW = tile;
     pitch = tile + gap;
     blockW = COLS * pitch;
     blockH = ROWS * pitch;
     viewEl.style.setProperty('--tile', `${tile}px`);
     viewEl.style.setProperty('--pitch', `${pitch}px`);
     fill();
+    return tile;
+  }
+
+  // Tiles start on the 720px image, and move to the 1440px one once they
+  // grow past it (zoomed in, or a wider window). They don't go back down.
+  let imageW = 0;
+  function updateSizes() {
+    const need = tileW * devicePixelRatio > TILE_SMALL ? 2 * TILE_SMALL : TILE_SMALL;
+    if (!imageW) imageW = need;
+    if (need <= imageW) return;
+    imageW = need;
+    const sizes = `${Math.ceil(tileW)}px`;
+    for (const img of canvasEl.querySelectorAll('img')) img.sizes = sizes;
+  }
+
+  let lastW = 0;
+  let lastH = 0;
+  function layout() {
+    const first = !pitch;
+    // Keep the same spot centred, in tiles, as the tiles resize.
+    const cx = (x + lastW / 2) / pitch;
+    const cy = (y + lastH / 2) / pitch;
+    const tile = setPitch();
+    updateSizes();
 
     lastW = viewW();
     lastH = viewH();
@@ -142,17 +170,30 @@
   const DRAG_SLOP = 3;   // px before a press becomes a drag
   let drag = null;       // { id, sx, sy, lx, ly, moved, samples }
   let glide = 0;         // rAF id of the momentum or key animation
+  const pointers = new Map(); // pointers pressed on the canvas: id → { x, y }
 
   function stop() { cancelAnimationFrame(glide); glide = 0; tween = null; }
 
   viewEl.addEventListener('pointerdown', (e) => {
     if (e.button !== 0) return;
     stop();
-    drag = { id: e.pointerId, sx: e.clientX, sy: e.clientY, lx: e.clientX, ly: e.clientY, moved: false, samples: [] };
+    pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
     viewEl.setPointerCapture(e.pointerId);
+    if (pointers.size === 1) {
+      drag = { id: e.pointerId, sx: e.clientX, sy: e.clientY, lx: e.clientX, ly: e.clientY, moved: false, samples: [] };
+    } else if (pointers.size === 2) {
+      // A second finger turns the drag into a pinch.
+      drag = null;
+      startPinch();
+    }
   });
 
   viewEl.addEventListener('pointermove', (e) => {
+    const p = pointers.get(e.pointerId);
+    if (!p) return;
+    p.x = e.clientX;
+    p.y = e.clientY;
+    if (pinch) { movePinch(); return; }
     if (!drag || e.pointerId !== drag.id) return;
     if (!drag.moved && Math.hypot(e.clientX - drag.sx, e.clientY - drag.sy) < DRAG_SLOP) return;
     drag.moved = true;
@@ -168,6 +209,18 @@
   });
 
   function release(e) {
+    if (!pointers.delete(e.pointerId)) return;
+    if (pinch) {
+      if (pointers.size >= 2) { startPinch(); return; }
+      endPinch();
+      // Lifting one finger of two carries on as a drag with the other.
+      const [[id, p] = []] = pointers;
+      if (id !== undefined) {
+        drag = { id, sx: p.x, sy: p.y, lx: p.x, ly: p.y, moved: true, samples: [] };
+        viewEl.classList.add('is-panning');
+      }
+      return;
+    }
     if (!drag || e.pointerId !== drag.id) return;
     const { samples, moved } = drag;
     drag = null;
@@ -197,18 +250,132 @@
   viewEl.addEventListener('pointerup', release);
   viewEl.addEventListener('pointercancel', release);
 
+  /* ---------- Zoom ---------- */
+
+  // Zooms to z, keeping the point under (px, py) where it is on screen, or
+  // putting the canvas point u (in pitches) there.
+  function zoomTo(z, px, py, u = { x: (x + px) / pitch, y: (y + py) / pitch }) {
+    zoom = z;
+    setPitch();
+    x = u.x * pitch - px;
+    y = u.y * pitch - py;
+    paint();
+  }
+
+  // Past either end the tiles stretch a little further, more and more
+  // stiffly, up to 20% beyond it, and spring back on letting go, as
+  // zooming does on iOS.
+  const GIVE = Math.log(1.2);
+  const limit = (z) => (z > ZOOM_MAX ? ZOOM_MAX : z < ZOOM_MIN ? ZOOM_MIN : 0);
+  function stretch(z) {
+    const l = limit(z);
+    return l ? l * Math.exp(GIVE * Math.tanh(Math.log(z / l) / GIVE)) : z;
+  }
+  function unstretch(z) {
+    const l = limit(z);
+    const k = l && Math.min(Math.max(Math.log(z / l) / GIVE, -0.999), 0.999);
+    return l ? l * Math.exp(GIVE * Math.atanh(k)) : z;
+  }
+
+  // The spring back runs on its own, so dragging straight after a pinch
+  // doesn't stop it. It follows the drag, around the point it started at.
+  let spring = 0;
+  const easeOut = bezier(0, 0.4, 0.4, 1);
+  function startZoom() {
+    cancelAnimationFrame(spring);
+    spring = 0;
+    viewEl.classList.add('is-panning');
+    return unstretch(zoom);
+  }
+  function endZoom(px, py) {
+    if (!drag) viewEl.classList.remove('is-panning');
+    const from = zoom;
+    const to = Math.min(Math.max(zoom, ZOOM_MIN), ZOOM_MAX);
+    if (from === to) { updateSizes(); return; }
+    const t0 = performance.now();
+    const step = (now) => {
+      const p = Math.min((now - t0) / LONG, 1);
+      zoomTo(from + (to - from) * easeOut(p), px, py);
+      spring = p < 1 ? requestAnimationFrame(step) : 0;
+      if (!spring) updateSizes();
+    };
+    spring = requestAnimationFrame(step);
+  }
+
+  // Touch: two fingers pinch, and move the canvas with them.
+  let pinch = null; // { d0, z0, u, mx, my }
+  function fingers() {
+    const [a, b] = pointers.values();
+    return { mx: (a.x + b.x) / 2, my: (a.y + b.y) / 2, d: Math.max(Math.hypot(a.x - b.x, a.y - b.y), 1) };
+  }
+  function startPinch() {
+    const { mx, my, d } = fingers();
+    pinch = { d0: d, z0: startZoom(), u: { x: (x + mx) / pitch, y: (y + my) / pitch }, mx, my };
+  }
+  function movePinch() {
+    const { mx, my, d } = fingers();
+    pinch.mx = mx;
+    pinch.my = my;
+    zoomTo(stretch(pinch.z0 * d / pinch.d0), mx, my, pinch.u);
+  }
+  function endPinch() {
+    const { mx, my } = pinch;
+    pinch = null;
+    endZoom(mx, my);
+  }
+
+  // Safari's trackpad pinch comes as gesture events. They come with touch
+  // pinches on iOS too, where the pointers above do the work, and either
+  // way stopping them keeps the page itself from zooming.
+  let gesture = null; // { z0, px, py }
+  const gesturePoint = (e) => [e.clientX ?? viewW() / 2, e.clientY ?? viewH() / 2];
+  viewEl.addEventListener('gesturestart', (e) => {
+    e.preventDefault();
+    if (pointers.size) return;
+    stop();
+    gesture = { z0: startZoom() };
+  });
+  viewEl.addEventListener('gesturechange', (e) => {
+    e.preventDefault();
+    if (!gesture) return;
+    [gesture.px, gesture.py] = gesturePoint(e);
+    zoomTo(stretch(gesture.z0 * e.scale), gesture.px, gesture.py);
+  });
+  viewEl.addEventListener('gestureend', (e) => {
+    e.preventDefault();
+    if (!gesture) return;
+    const { px = viewW() / 2, py = viewH() / 2 } = gesture;
+    gesture = null;
+    endZoom(px, py);
+  });
+
   /* ---------- Trackpad / mouse wheel ---------- */
 
   // Two-finger scrolling pans the grid both ways. The trackpad already
   // sends its own momentum, so the deltas are applied as they come. A
-  // mouse wheel pans up and down (shift + wheel for sideways). Pinch
-  // (ctrl + wheel) is left alone.
+  // mouse wheel pans up and down (shift + wheel for sideways). A trackpad
+  // pinch (and ctrl + wheel) arrives as a wheel with ctrlKey, and zooms
+  // around the pointer; with no end to the gesture, a short pause ends it.
   const LINE = 40; // px per line when the wheel reports in lines
+  const WHEEL_ZOOM = 0.01; // zoom per px of wheel, as a power of e
+  const WHEEL_END = 150;   // ms without a wheel event that ends a pinch
+  let wheelZoom = null;    // { z, timer }
   viewEl.addEventListener('wheel', (e) => {
-    if (e.ctrlKey || drag) return;
+    if (drag || pinch) return;
     e.preventDefault(); // also stops the swipe-back gesture on horizontal scrolls
-    stop();
     const unit = e.deltaMode === 1 ? LINE : e.deltaMode === 2 ? viewH() : 1;
+    if (e.ctrlKey) {
+      if (!wheelZoom) { stop(); wheelZoom = { z: startZoom() }; }
+      clearTimeout(wheelZoom.timer);
+      const dy = Math.min(Math.max(e.deltaY * unit, -50), 50);
+      wheelZoom.z *= Math.exp(-dy * WHEEL_ZOOM);
+      const px = e.clientX;
+      const py = e.clientY;
+      zoomTo(stretch(wheelZoom.z), px, py);
+      wheelZoom.timer = setTimeout(() => { wheelZoom = null; endZoom(px, py); }, WHEEL_END);
+      return;
+    }
+    stop();
     let dx = e.deltaX * unit;
     let dy = e.deltaY * unit;
     if (e.shiftKey && !dx) { dx = dy; dy = 0; }
