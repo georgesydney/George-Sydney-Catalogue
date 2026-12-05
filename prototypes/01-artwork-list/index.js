@@ -32,16 +32,23 @@
   function metrics() {
     const { columns, gutter, margin } = small.matches ? GRIDS.small : GRIDS.large;
     const column = (viewW() - 2 * margin - (columns - 1) * gutter) / columns;
-    return { tile: zoom * (SPAN * column + (SPAN - 1) * gutter), gap: gutter };
+    const span = (n) => n * column + (n - 1) * gutter;
+    zoomMin = span(SPAN_MIN) / span(SPAN);
+    zoomMax = span(SPAN_MAX) / span(SPAN);
+    return { tile: zoom * span(SPAN), gap: gutter };
   }
 
-  // Pinch zoom (Figma: "Zoom" section). At 1440 the tiles go from 340px
-  // down to 200px and up to 600px; the gap stays the gutter. The small
-  // layout zooms by the same amounts. There's nothing on screen for it:
-  // it's there for anyone who pinches out of habit.
-  const ZOOM_MIN = 200 / 340;
-  const ZOOM_MAX = 600 / 340;
+  // Pinch zoom (Figma: "Zoom" section). Tiles go from 6 columns wide down
+  // to 4 and up to 10, on both layouts (221px and 577px at 1440); the gap
+  // stays the gutter. `zoom` is the tile width over its 6-column width.
+  // There's nothing on screen for it: it's there for anyone who pinches
+  // out of habit.
+  const SPAN_MIN = 4;
+  const SPAN_MAX = 10;
   let zoom = 1;
+  let zoomMin = 1;
+  let zoomMax = 1;
+  const clampZoom = (z) => Math.min(Math.max(z, zoomMin), zoomMax);
   const viewW = () => root.clientWidth;
   const viewH = () => root.clientHeight;
 
@@ -140,6 +147,9 @@
     // Keep the same spot centred, in tiles, as the tiles resize.
     const cx = (x + lastW / 2) / pitch;
     const cy = (y + lastH / 2) / pitch;
+    // The limits move a little with the window (the gutter doesn't scale).
+    metrics();
+    zoom = clampZoom(zoom);
     const tile = setPitch();
     updateSizes();
 
@@ -266,7 +276,7 @@
   // stiffly, up to 20% beyond it, and spring back on letting go, as
   // zooming does on iOS.
   const GIVE = Math.log(1.2);
-  const limit = (z) => (z > ZOOM_MAX ? ZOOM_MAX : z < ZOOM_MIN ? ZOOM_MIN : 0);
+  const limit = (z) => (z > zoomMax ? zoomMax : z < zoomMin ? zoomMin : 0);
   function stretch(z) {
     const l = limit(z);
     return l ? l * Math.exp(GIVE * Math.tanh(Math.log(z / l) / GIVE)) : z;
@@ -290,7 +300,7 @@
   function endZoom(px, py) {
     if (!drag) viewEl.classList.remove('is-panning');
     const from = zoom;
-    const to = Math.min(Math.max(zoom, ZOOM_MIN), ZOOM_MAX);
+    const to = clampZoom(zoom);
     if (from === to) { updateSizes(); return; }
     const t0 = performance.now();
     const step = (now) => {
