@@ -348,20 +348,32 @@ h1, h2, h3, p { margin: 0; font: inherit; }
   padding: var(--3x);
 }
 .icon-button img { display: block; width: 24px; height: 24px; }
+/* Previous / next nudge 2px their way on hover (standard, ease-in-out), as
+   the Series listing's "N works ›" chevron does. */
+.icon-button img { transition: transform var(--standard) var(--ease-in-out); }
+@media (hover: hover) {
+  [data-sheet="prev"]:hover img { transform: translateX(-2px); }
+  [data-sheet="next"]:hover img { transform: translateX(2px); }
+  /* Close draws its cross in to 85% (20px lines to 17px). The lines get
+     shorter rather than scaled, so they stay 1px. */
+  [data-sheet="close"]:hover .icon-ex::before,
+  [data-sheet="close"]:hover .icon-ex::after { width: 17px; }
+}
 .icon-button:focus-visible { outline: 1px solid var(--graphite); outline-offset: -4px; }
 /* Icon/Large/Ex: two 20px lines crossing in a 24px box */
 .icon-ex { position: relative; display: block; width: 24px; height: 24px; }
 .icon-ex::before, .icon-ex::after {
   content: "";
   position: absolute;
-  left: 2px;
+  left: 50%;
   top: 11.5px;
   width: 20px;
   height: 1px;
   background: var(--graphite);
-  transform: rotate(45deg);
+  transform: translateX(-50%) rotate(45deg);
+  transition: width var(--standard) var(--ease-in-out);
 }
-.icon-ex::after { transform: rotate(-45deg); }
+.icon-ex::after { transform: translateX(-50%) rotate(-45deg); }
 
 /* Moving between pages: browsers that support it crossfade the pages
    (quick, ease-in-out) and keep the nav bar in place. */
