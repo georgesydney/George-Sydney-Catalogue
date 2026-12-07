@@ -38,6 +38,30 @@
   --serif: "Signifier", Georgia, serif;
   --mono: "Suisse Intl Mono", ui-monospace, monospace;
 
+  /* Figma text styles (V2 "Global styles"), one set per mode. Line heights
+     and paragraph spacing are bound to the base units there too. Labels
+     are mono, uppercase, tracked 4%. */
+  --large-heading-l-size: 32px;  --large-heading-l-line: var(--10x);
+  --large-heading-s-size: 24px;  --large-heading-s-line: var(--8x);
+  --large-body-size: 15px;       --large-body-line: var(--5x);
+  --large-label-size: 9px;       --large-label-line: var(--3x);
+  --small-heading-l-size: 24px;  --small-heading-l-line: var(--8x);
+  --small-heading-s-size: 18px;  --small-heading-s-line: var(--6x);
+  --small-body-size: 13px;       --small-body-line: var(--5x);
+  --small-label-size: 8px;       --small-label-line: var(--3x);
+  --body-paragraph: var(--3x);
+  --label-tracking: 0.04em;
+
+  /* The current mode: Large here, switched to Small in the small layout */
+  --heading-l-size: var(--large-heading-l-size);
+  --heading-l-line: var(--large-heading-l-line);
+  --heading-s-size: var(--large-heading-s-size);
+  --heading-s-line: var(--large-heading-s-line);
+  --body-size: var(--large-body-size);
+  --body-line: var(--large-body-line);
+  --label-size: var(--large-label-size);
+  --label-line: var(--large-label-line);
+
   /* 12-column grid shared by the header and the rows.
      At 1440px wide each column is 100px, matching Figma. */
   --grid: repeat(12, minmax(0, 1fr));
@@ -77,25 +101,25 @@ body {
 
 h1, h2, h3, p { margin: 0; font: inherit; }
 
-/* Large / Body */
-.page-list body, .page-series body, .page-about body {
-  font-size: 15px;
-  line-height: var(--5x);
+/* Body */
+body {
+  font-size: var(--body-size);
+  line-height: var(--body-line);
 }
 
-/* Large / Heading L: every page header is 104px (32 + 40 + 32) */
+/* Heading L: every large page header is 104px (32 + 40 + 32) */
 .page-header { padding: var(--8x); }
 .page-header h1 {
-  font-size: 32px;
-  line-height: var(--10x);
+  font-size: var(--heading-l-size);
+  line-height: var(--heading-l-line);
 }
 
-/* Large / Label */
+/* Label */
 .label {
   font-family: var(--mono);
-  font-size: 9px;
-  line-height: var(--3x);
-  letter-spacing: 0.36px;
+  font-size: var(--label-size);
+  line-height: var(--label-line);
+  letter-spacing: var(--label-tracking);
   text-transform: uppercase;
 }
 
@@ -128,7 +152,7 @@ h1, h2, h3, p { margin: 0; font: inherit; }
 }
 .list-heading .spacer { width: var(--c-thumb); height: 12px; flex: none; }
 
-/* Large / Label */
+/* Label (restated after `all: unset`) */
 .col {
   all: unset;
   cursor: pointer;
@@ -137,9 +161,9 @@ h1, h2, h3, p { margin: 0; font: inherit; }
   gap: 4px;
   min-width: 0;
   font-family: var(--mono);
-  font-size: 9px;
-  line-height: var(--3x);
-  letter-spacing: 0.36px;
+  font-size: var(--label-size);
+  line-height: var(--label-line);
+  letter-spacing: var(--label-tracking);
   text-transform: uppercase;
   white-space: nowrap;
 }
@@ -204,7 +228,7 @@ h1, h2, h3, p { margin: 0; font: inherit; }
 }
 .row.is-active::before { opacity: 1; }
 
-/* Large / Body */
+/* Body */
 .cell {
   min-width: 0;
   white-space: nowrap;
@@ -281,8 +305,8 @@ h1, h2, h3, p { margin: 0; font: inherit; }
   display: flex;
   align-items: center;
   gap: var(--1x);
-  font-size: 15px;
-  line-height: var(--5x);
+  font-size: var(--body-size);
+  line-height: var(--body-line);
   white-space: nowrap;
 }
 /* Pages: the current one sits in brackets. On hover the others show
@@ -493,10 +517,10 @@ a:focus-visible { outline: 1px solid var(--graphite); outline-offset: 4px; }
   color: inherit;
   text-decoration: none;
 }
-/* Small / Heading S */
+/* Small / Heading S at every size, as in Figma */
 .series-item-title {
-  font-size: 20px;
-  line-height: var(--8x);
+  font-size: var(--small-heading-s-size);
+  line-height: var(--small-heading-s-line);
 }
 .series-count {
   display: flex;
@@ -622,7 +646,7 @@ a:focus-visible { outline: 1px solid var(--graphite); outline-offset: 4px; }
   grid-column: 3 / span 4;
   padding-right: var(--8x);
 }
-.text-block-body p + p { margin-top: var(--3x); }
+.text-block-body p + p { margin-top: var(--body-paragraph); }
 .stack { display: flex; flex-direction: column; align-items: flex-start; }
 
 .about-portrait {
@@ -662,8 +686,8 @@ a:focus-visible { outline: 1px solid var(--graphite); outline-offset: 4px; }
   background: color-mix(in srgb, var(--paper) 90%, transparent);
   -webkit-backdrop-filter: blur(5px);
   backdrop-filter: blur(5px);
-  font-size: 15px;
-  line-height: var(--5x);
+  font-size: var(--body-size);
+  line-height: var(--body-line);
 }
 .sheet[hidden] { display: none; }
 .sheet:focus { outline: none; }
@@ -686,8 +710,8 @@ a:focus-visible { outline: 1px solid var(--graphite); outline-offset: 4px; }
   justify-content: center;
   gap: var(--8x);
 }
-/* Large / Heading S */
-.artwork-title { font-size: 24px; line-height: var(--8x); }
+/* Heading S */
+.artwork-title { font-size: var(--heading-s-size); line-height: var(--heading-s-line); }
 .artwork-data { display: flex; flex-direction: column; gap: var(--2x); margin: 0; }
 .artwork-row { display: flex; align-items: baseline; gap: var(--4x); }
 .artwork-row .label { flex: none; width: 100px; }
@@ -709,17 +733,25 @@ a:focus-visible { outline: 1px solid var(--graphite); outline-offset: 4px; }
    12-column table becomes a stack: two lines of details on the left, a 96px
    image on the right, and the column header becomes three sort toggles. */
 @media (max-width: 767px) {
-  /* Small / Heading L, tighter page margins */
-  .page-header { padding: var(--6x) var(--6x) var(--12x); }
-  .page-header h1 {
-    font-size: 24px;
-    line-height: var(--8x);
+  /* Small mode for the type styles */
+  :root {
+    --heading-l-size: var(--small-heading-l-size);
+    --heading-l-line: var(--small-heading-l-line);
+    --heading-s-size: var(--small-heading-s-size);
+    --heading-s-line: var(--small-heading-s-line);
+    --body-size: var(--small-body-size);
+    --body-line: var(--small-body-line);
+    --label-size: var(--small-label-size);
+    --label-line: var(--small-label-line);
   }
+
+  /* Tighter page margins */
+  .page-header { padding: var(--6x) var(--6x) var(--12x); }
 
   .list-heading,
   .preview { display: none; }
 
-  /* Small / Label: Title · Year · Series toggles. The current one has a
+  /* Label: Title · Year · Series toggles. The current one has a
      filled square and a chevron for its direction. */
   .sort-options {
     position: sticky;
@@ -738,9 +770,9 @@ a:focus-visible { outline: 1px solid var(--graphite); outline-offset: 4px; }
     align-items: center;
     gap: var(--1x);
     font-family: var(--mono);
-    font-size: 8px;
-    line-height: var(--3x);
-    letter-spacing: 0.32px;
+    font-size: var(--label-size);
+    line-height: var(--label-line);
+    letter-spacing: var(--label-tracking);
     text-transform: uppercase;
     white-space: nowrap;
   }
@@ -766,8 +798,8 @@ a:focus-visible { outline: 1px solid var(--graphite); outline-offset: 4px; }
   .sort-option.is-sorted .sort-chevron { visibility: visible; }
   .sort-option.is-desc .sort-chevron { transform: rotate(180deg); }
 
-  /* Rows: "Title, Year" and dimensions in Small / Body L beside a 96px
-     image, 8px apart; rows 16px apart */
+  /* Rows: "Title, Year" and dimensions in Body beside a 96px image, 8px
+     apart; rows 16px apart */
   .list {
     display: flex;
     flex-direction: column;
@@ -776,8 +808,8 @@ a:focus-visible { outline: 1px solid var(--graphite); outline-offset: 4px; }
   }
   .row {
     grid-template-columns: minmax(0, 1fr) 96px;
-    /* two 24px lines centred against the 96px image */
-    grid-template-rows: 1fr var(--6x) var(--6x) 1fr;
+    /* two lines centred against the 96px image */
+    grid-template-rows: 1fr var(--body-line) var(--body-line) 1fr;
     column-gap: var(--2x);
     align-items: start;
     height: 96px;
@@ -786,11 +818,7 @@ a:focus-visible { outline: 1px solid var(--graphite); outline-offset: 4px; }
   .row::before { display: none; }
   .lead { display: contents; }
 
-  .cell {
-    grid-column: 1;
-    font-size: 15px;
-    line-height: var(--6x);
-  }
+  .cell { grid-column: 1; }
   .cell-title, .cell-year,
   .cell-size, .cell-availability { display: none; }
   .cell-heading { display: flex; grid-row: 2; }
@@ -802,7 +830,7 @@ a:focus-visible { outline: 1px solid var(--graphite); outline-offset: 4px; }
      heading and the dimensions; works without one keep two lines. */
   .cell-series { display: none; }
   .row:has(.series-link) {
-    grid-template-rows: 1fr repeat(3, var(--6x)) 1fr;
+    grid-template-rows: 1fr repeat(3, var(--body-line)) 1fr;
   }
   .row:has(.series-link) .cell-series { display: block; grid-row: 3; }
   .row:has(.series-link) .cell-dims { grid-row: 4; }
@@ -850,7 +878,7 @@ a:focus-visible { outline: 1px solid var(--graphite); outline-offset: 4px; }
     transition-delay: 0s;
   }
 
-  /* Small / Body L, one page per line */
+  /* Heading S, one page per line (Figma "Nav – default – small") */
   .pages {
     position: absolute;
     left: var(--5x);
@@ -859,8 +887,8 @@ a:focus-visible { outline: 1px solid var(--graphite); outline-offset: 4px; }
     align-items: flex-start;
     gap: var(--4x);
     padding: var(--3x) 0;
-    font-size: 15px;
-    line-height: var(--6x);
+    font-size: var(--heading-s-size);
+    line-height: var(--heading-s-line);
     opacity: 0;
     visibility: hidden;
     transition: opacity var(--standard) linear, visibility 0s var(--standard);
@@ -909,8 +937,6 @@ a:focus-visible { outline: 1px solid var(--graphite); outline-offset: 4px; }
     gap: var(--6x);
   }
   .sheet-gallery { grid-column: 1; padding-top: 0; }
-  /* Small / Label */
-  .sheet .label { font-size: 8px; letter-spacing: 0.32px; }
   .artwork-row .label { width: 88px; }
 
   /* With an artwork open, the bar is the same 208px as on the large layout */
