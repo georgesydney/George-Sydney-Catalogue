@@ -31,9 +31,13 @@
   --5x: 20px;
   --6x: 24px;
   --8x: 32px;
+  --9x: 36px;
   --10x: 40px;
   --12x: 48px;
   --16x: 64px;
+
+  /* Figma Semantic/Bottom padding: room for the fixed nav at the foot */
+  --bottom-padding: 128px;
 
   --serif: "Signifier", Georgia, serif;
   --mono: "Suisse Intl Mono", ui-monospace, monospace;
@@ -462,7 +466,7 @@ body {
   display: flex;
   flex-direction: column;
   gap: var(--8x);
-  padding: var(--16x) var(--8x) 128px;
+  padding: var(--16x) var(--8x) var(--bottom-padding);
 }
 .footer-row {
   display: grid;
@@ -627,7 +631,7 @@ a:focus-visible { outline: 1px solid var(--graphite); outline-offset: 4px; }
   display: flex;
   flex-direction: column;
   gap: var(--16x);
-  padding-bottom: 128px;
+  padding-bottom: var(--bottom-padding);
 }
 .about .page-header { padding-left: 0; padding-right: 0; }
 .about-blocks { display: flex; flex-direction: column; gap: var(--8x); }
@@ -653,7 +657,7 @@ a:focus-visible { outline: 1px solid var(--graphite); outline-offset: 4px; }
   grid-column: 9 / span 4;
   position: sticky;
   top: 0;
-  padding: var(--8x) 0 128px;
+  padding: var(--8x) 0 var(--bottom-padding);
 }
 .about-portrait img,
 .about-photos img {
@@ -901,11 +905,13 @@ a:focus-visible { outline: 1px solid var(--graphite); outline-offset: 4px; }
   }
 
   /* Other pages: the large layouts, folded down */
-  .footer { padding: var(--12x) var(--6x) 112px; }
-  .footer-row { grid-template-columns: 1fr 1fr; row-gap: var(--6x); }
-  .footer-sales { grid-column: 1 / -1; }
-  .footer-contact { grid-column: 1; }
-  .footer-follow { grid-column: 2; }
+  /* Footer (Figma "Footer/Small breakpoint"): Sales, Contact, Follow and
+     the copyright in one column, 24px apart, each label 4px above its
+     text; 48px above, 128px below for the nav. */
+  .footer { gap: var(--6x); padding: var(--12x) var(--6x) var(--bottom-padding); }
+  .footer-row { grid-template-columns: minmax(0, 1fr); row-gap: var(--6x); }
+  .footer-sales, .footer-contact, .footer-follow { grid-column: 1; }
+  .footer-group { gap: var(--1x); }
 
   .series-listing { padding: 0 var(--6x) var(--6x); gap: var(--12x); }
   .series-works { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--2x); }
@@ -925,20 +931,21 @@ a:focus-visible { outline: 1px solid var(--graphite); outline-offset: 4px; }
   .text-block .label, .text-block-body { grid-column: 1; padding-right: 0; }
   .about-photos { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--2x); padding: 0 var(--6x); }
 
-  /* Artwork sheet, until there's a small design: the text first, at the
-     top like a page header, then the images full width (24px margins) and
-     the footer. */
-  .sheet-content { grid-template-columns: minmax(0, 1fr); padding: 0 var(--6x); }
+  /* Artwork sheet (Figma "Artwork detail – small"): the text at the top,
+     24px in with 36px below, Heading S 16px above the details (rows 4px
+     apart, values 116px in as on large); then the images edge to edge,
+     4px apart, and the footer. */
+  .sheet-content { grid-template-columns: minmax(0, 1fr); padding: 0; }
   .sheet-text {
     grid-column: 1;
     position: static;
     height: auto;
     margin: 0;
-    padding: var(--6x) 0 var(--8x);
-    gap: var(--6x);
+    padding: var(--6x) var(--6x) var(--9x);
+    gap: var(--4x);
   }
+  .artwork-data { gap: var(--1x); }
   .sheet-gallery { grid-column: 1; padding-top: 0; }
-  .artwork-row .label { width: 88px; }
 
   .pages .link { padding: var(--3x) 0; }
 
