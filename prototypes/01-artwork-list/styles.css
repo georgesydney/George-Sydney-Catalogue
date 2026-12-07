@@ -79,6 +79,7 @@
   --standard: 200ms;
   --long: 400ms;
   --ease-in-out: cubic-bezier(0.4, 0, 0.6, 1);
+  --ease-out: cubic-bezier(0, 0.4, 0.4, 1);
 
   /* Preview box fills the viewport height, stopping 16px above the nav
      (nav is 64px tall + 32px from the bottom = 96px), with the same margin
@@ -857,8 +858,9 @@ a:focus-visible { outline: 1px solid var(--graphite); outline-offset: 4px; }
      upwards to hold the pages in a column, the wordmark fades away and the
      menu icon turns into a close icon. Everything is pinned to the bar's
      top or bottom edge so only its height animates.
-       Open:  height and icon long, ease-in-out; wordmark out standard,
-              linear; pages in standard, linear, once the bar is half open.
+       Open:  height long, ease-out; icon standard, ease-out; wordmark
+              out quick, linear; pages in standard, linear, after a
+              standard delay.
        Close: the reverse; the pages go first and the wordmark returns as
               the bar settles. */
   .nav-bar {
@@ -866,7 +868,7 @@ a:focus-visible { outline: 1px solid var(--graphite); outline-offset: 4px; }
     display: block;
     height: 64px;
     padding: 0;
-    transition: height var(--long) var(--ease-in-out);
+    transition: height var(--long) var(--ease-out);
   }
   .nav.is-open .nav-bar { height: 208px; } /* 8 + 4 × 48px pages + 8 */
 
@@ -874,7 +876,7 @@ a:focus-visible { outline: 1px solid var(--graphite); outline-offset: 4px; }
     position: absolute;
     left: var(--6x); /* the bar's 24px left padding */
     bottom: 27.5px;  /* centred in the closed 64px bar */
-    transition: opacity var(--standard) linear var(--standard);
+    transition: opacity var(--quick) linear var(--standard);
   }
   .nav.is-open .wordmark {
     opacity: 0;
@@ -978,7 +980,7 @@ a:focus-visible { outline: 1px solid var(--graphite); outline-offset: 4px; }
     width: 20px;
     height: 1px;
     background: var(--graphite);
-    transition: transform var(--long) var(--ease-in-out);
+    transition: transform var(--standard) var(--ease-out);
   }
   .menu-line + .menu-line { top: 27px; }
   .nav.is-open .menu-line { transform: translateY(3.5px) rotate(45deg); }
