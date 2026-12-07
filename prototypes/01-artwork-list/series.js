@@ -30,7 +30,7 @@
             </a>
             <ul class="series-works">
               ${s.works.slice(0, STRIP).map((a) => `
-                <li><a class="art" ${workLink(a)}>${img(a, '(max-width: 767px) 33vw, 16vw')}</a></li>`).join('')}
+                <li><a class="art" ${workLink(a)}>${img(a, '(max-width: 1079px) 33vw, 16vw')}</a></li>`).join('')}
             </ul>
           </section>`).join('')}
       </div>`;
@@ -55,7 +55,7 @@
       <ul class="works-grid" aria-label="Works in ${esc(s.name)}">
         ${s.works.map((a) => `
           <li><a class="work-card" ${workLink(a)}>
-            <span class="art">${img(a, '(max-width: 767px) 50vw, 25vw')}</span>
+            <span class="art">${img(a, '(max-width: 1079px) 50vw, 25vw')}</span>
             <span class="work-caption"><span class="stack"><span>${esc(a.title)}</span><span>${a.year}</span></span></span>
           </a></li>`).join('')}
       </ul>`;

@@ -330,7 +330,7 @@ body {
 /* Large: the pages are pinned to the bar's right edge, where the flex
    layout puts them anyway, so they stay put while the bar shrinks to the
    artwork controls. */
-@media (min-width: 768px) {
+@media (min-width: 1080px) {
   .pages { position: absolute; right: var(--8x); top: 50%; transform: translateY(-50%); }
 }
 
@@ -729,10 +729,10 @@ a:focus-visible { outline: 1px solid var(--graphite); outline-offset: 4px; }
 .sort-options, .menu-button, .cell-heading, .cell-dims { display: none; }
 
 /* ---------- Small layout ---------------------------------------------------
-   Values from Figma: "Artwork list — small" (393px). Below 768px the
+   Values from Figma: "Artwork list — small" (393px). Below 1080px the
    12-column table becomes a stack: two lines of details on the left, a 96px
    image on the right, and the column header becomes three sort toggles. */
-@media (max-width: 767px) {
+@media (max-width: 1079px) {
   /* Small mode for the type styles */
   :root {
     --heading-l-size: var(--small-heading-l-size);
@@ -864,11 +864,11 @@ a:focus-visible { outline: 1px solid var(--graphite); outline-offset: 4px; }
     padding: 0;
     transition: height var(--long) var(--ease-in-out);
   }
-  .nav.is-open .nav-bar { height: 184px; } /* 8 + 168 pages + 8 */
+  .nav.is-open .nav-bar { height: 208px; } /* 8 + 4 × 48px pages + 8 */
 
   .wordmark {
     position: absolute;
-    left: var(--8x); /* 20px bar padding + 12px */
+    left: var(--6x); /* the bar's 24px left padding */
     bottom: 27.5px;  /* centred in the closed 64px bar */
     transition: opacity var(--standard) linear var(--standard);
   }
@@ -878,15 +878,16 @@ a:focus-visible { outline: 1px solid var(--graphite); outline-offset: 4px; }
     transition-delay: 0s;
   }
 
-  /* Heading S, one page per line (Figma "Nav – default – small") */
+  /* Heading S, one page per 48px row (Figma "Nav/Small breakpoint",
+     Menu open: 24px in from the left, 8px down from the top) */
   .pages {
     position: absolute;
-    left: var(--5x);
+    left: var(--6x);
     top: var(--2x);
     flex-direction: column;
     align-items: flex-start;
-    gap: var(--4x);
-    padding: var(--3x) 0;
+    gap: 0;
+    padding: 0;
     font-size: var(--heading-s-size);
     line-height: var(--heading-s-line);
     opacity: 0;
@@ -939,14 +940,23 @@ a:focus-visible { outline: 1px solid var(--graphite); outline-offset: 4px; }
   .sheet-gallery { grid-column: 1; padding-top: 0; }
   .artwork-row .label { width: 88px; }
 
-  /* With an artwork open, the bar is the same 208px as on the large layout */
-  .nav.is-sheet { width: 208px; }
+  .pages .link { padding: var(--3x) 0; }
+
+  /* With an artwork open the bar keeps its full width and spreads
+     previous, close and next across it, 16px in from the ends
+     (Figma "Nav/Small breakpoint", Sheet open). */
+  .nav.is-sheet { width: min(480px, 100vw - 2 * var(--6x)); }
+  .sheet-controls {
+    justify-content: space-between;
+    gap: 0;
+    padding: 0 var(--4x);
+  }
 
   .menu-button {
     all: unset;
     cursor: pointer;
     position: absolute;
-    right: var(--4x);
+    right: var(--3x);
     bottom: var(--2x);
     display: block;
     width: 48px;

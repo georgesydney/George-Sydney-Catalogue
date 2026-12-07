@@ -28,7 +28,7 @@
     large: { columns: 24, gutter: 16, margin: 16 },
     small: { columns: 12, gutter: 8, margin: 8 },
   };
-  const small = matchMedia('(max-width: 767px)');
+  const small = matchMedia('(max-width: 1079px)');
   function metrics() {
     const { columns, gutter, margin } = small.matches ? GRIDS.small : GRIDS.large;
     const column = (viewW() - 2 * margin - (columns - 1) * gutter) / columns;

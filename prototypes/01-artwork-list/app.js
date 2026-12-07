@@ -47,7 +47,7 @@
       li.dataset.slug = a.slug;
       li.innerHTML = `
         <span class="lead">
-          <span class="thumb"><img src="${thumb(a)}" srcset="${thumb(a)} 128w, ${tile(a)} 720w" sizes="(max-width: 767px) 96px, 64px" alt="" decoding="async"></span>
+          <span class="thumb"><img src="${thumb(a)}" srcset="${thumb(a)} 128w, ${tile(a)} 720w" sizes="(max-width: 1079px) 96px, 64px" alt="" decoding="async"></span>
           <span class="cell cell-title"></span>
         </span>
         <span class="cell cell-year">${a.year}</span>
@@ -88,7 +88,7 @@
 
   // Only where there is a real hover and room for it: not on the small layout
   // or touch screens, where a tap would otherwise flash the preview.
-  const canPreview = matchMedia('(min-width: 768px) and (hover: hover)');
+  const canPreview = matchMedia('(min-width: 1080px) and (hover: hover)');
   canPreview.addEventListener('change', () => { if (!canPreview.matches) hide(); });
 
   const bySlug = new Map(ARTWORKS.map((a) => [a.slug, a]));

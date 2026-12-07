@@ -112,7 +112,7 @@ const SITE = (() => {
   // Leaving the page closes it, so it isn't still open on coming back.
   addEventListener('pagehide', () => setOpen(false));
   // Back on the large layout, the menu has nothing to show.
-  matchMedia('(min-width: 768px)').addEventListener('change', (e) => { if (e.matches) setOpen(false); });
+  matchMedia('(min-width: 1080px)').addEventListener('change', (e) => { if (e.matches) setOpen(false); });
 
   /* ---------- Footer ---------- */
 
