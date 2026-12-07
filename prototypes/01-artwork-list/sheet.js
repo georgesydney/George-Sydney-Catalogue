@@ -22,7 +22,7 @@ const SHEET = (() => {
   // Motion tokens, read from styles.css so they stay in step with it
   const tokens = getComputedStyle(root);
   const LONG = parseFloat(tokens.getPropertyValue('--long'));
-  const EASE_IN_OUT = tokens.getPropertyValue('--ease-in-out').trim();
+  const EASE_OUT = tokens.getPropertyValue('--ease-out').trim();
   const QUICK = parseFloat(tokens.getPropertyValue('--quick'));
   const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
 
@@ -118,18 +118,25 @@ const SHEET = (() => {
   }
 
   // The sheet slides up from below the window, under the nav, and back down
-  // on closing (long, ease-in-out). Closing part way in turns it round from
-  // where it is, and so does opening part way out.
+  // on closing (long, ease-out both ways). Closing part way in turns it
+  // round from where it is, and so does opening part way out, eased out
+  // again over the share of the distance it has left to go.
   let slide = null;
   function slideSheet(open) {
+    const shut = 'translateY(100%)';
+    let from = open ? shut : 'none';
+    let duration = LONG;
     if (slide && slide.playState === 'running') {
-      if (slide.opening !== open) { slide.reverse(); slide.opening = open; }
-      return slide.finished;
+      if (slide.opening === open) return slide.finished;
+      const y = new DOMMatrix(getComputedStyle(sheet).transform).m42;
+      const down = Math.min(Math.max(y / (sheet.offsetHeight || 1), 0), 1);
+      from = `translateY(${down * 100}%)`;
+      duration = LONG * (open ? down : 1 - down);
     }
     if (slide) slide.cancel();
     slide = sheet.animate(
-      { transform: ['translateY(100%)', 'none'] },
-      { duration: LONG, easing: EASE_IN_OUT, direction: open ? 'normal' : 'reverse', fill: 'both' },
+      { transform: [from, open ? 'none' : shut] },
+      { duration, easing: EASE_OUT, fill: 'both' },
     );
     slide.opening = open;
     return slide.finished;

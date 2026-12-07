@@ -286,7 +286,7 @@ body {
   width: 600px;
   transform: translateX(-50%);
   padding-bottom: var(--8x);
-  transition: width var(--long) var(--ease-in-out);
+  transition: width var(--long) var(--ease-out);
 }
 .nav-bar {
   height: 64px;
@@ -342,9 +342,9 @@ body {
 /* ---------- Nav with an artwork open ---------------------------------------
    Figma "Artwork detail" › Nav: the bar shrinks to 208px around previous,
    close and next (48px icon buttons, 16px apart and from the ends). The
-   wordmark and pages fade out (standard, linear) as the width eases in
-   (long, ease-in-out) and the controls fade in once it's under way.
-   Closing runs the other way round. */
+   wordmark (quick, linear) and pages (standard, linear) fade out as the
+   width eases in (long, ease-out) and the controls fade in (quick, linear)
+   once it's under way. Closing runs the other way round. */
 .sheet-controls {
   position: absolute;
   inset: 0;
@@ -354,13 +354,13 @@ body {
   gap: var(--4x);
   opacity: 0;
   visibility: hidden;
-  transition: opacity var(--standard) linear, visibility 0s var(--standard);
+  transition: opacity var(--quick) linear, visibility 0s var(--quick);
 }
 .nav.is-sheet { width: 208px; }
 .nav.is-sheet .sheet-controls {
   opacity: 1;
   visibility: visible;
-  transition: opacity var(--standard) linear var(--standard), visibility 0s;
+  transition: opacity var(--quick) linear var(--standard), visibility 0s;
 }
 .wordmark, .pages, .menu-button {
   transition: opacity var(--standard) linear var(--standard), visibility 0s;
@@ -370,6 +370,8 @@ body {
   visibility: hidden;
   transition: opacity var(--standard) linear, visibility 0s var(--standard);
 }
+.wordmark { transition-duration: var(--quick), 0s; }
+.nav.is-sheet .wordmark { transition: opacity var(--quick) linear, visibility 0s var(--quick); }
 .icon-button {
   all: unset;
   cursor: pointer;
@@ -389,6 +391,17 @@ body {
   [data-sheet="close"]:hover .icon-ex::after { width: 17px; }
 }
 .icon-button:focus-visible { outline: 1px solid var(--graphite); outline-offset: -4px; }
+/* Previous and next start 4px in towards the middle and slide out to
+   their place (standard, ease-out) as they fade in. Closing, they just
+   fade, and step back in once they're gone, ready for next time. Moving
+   the buttons leaves the images free for the hover nudge. */
+[data-sheet="prev"] { translate: var(--1x) 0; }
+[data-sheet="next"] { translate: calc(-1 * var(--1x)) 0; }
+:is([data-sheet="prev"], [data-sheet="next"]) { transition: translate 0s var(--quick); }
+.nav.is-sheet :is([data-sheet="prev"], [data-sheet="next"]) {
+  translate: 0 0;
+  transition: translate var(--standard) var(--ease-out) var(--standard);
+}
 /* Icon/Large/Ex: two 20px lines crossing in a 24px box */
 .icon-ex { position: relative; display: block; width: 24px; height: 24px; }
 .icon-ex::before, .icon-ex::after {
