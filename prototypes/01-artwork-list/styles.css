@@ -91,7 +91,11 @@
 
 * { box-sizing: border-box; }
 
-html { background: var(--paper); }
+html {
+  background: var(--paper);
+  /* Turn off the browser's grey flash on tap (iOS Safari, Android Chrome) */
+  -webkit-tap-highlight-color: transparent;
+}
 
 body {
   margin: 0;
