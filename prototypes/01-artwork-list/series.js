@@ -48,7 +48,7 @@
           ${s.intro ? `
           <div class="series-intro-body">
             <p class="series-intro-text" id="series-intro-text">${esc(s.intro)}</p>
-            <button class="more" type="button" aria-expanded="false" aria-controls="series-intro-text">${chevron('down')}<span>more</span></button>
+            <button class="more" type="button" aria-expanded="false" aria-controls="series-intro-text"><span>+ more</span></button>
           </div>` : ''}
         </div>
       </header>
@@ -74,7 +74,7 @@
     button.addEventListener('click', () => {
       const open = !intro.classList.contains('is-open');
       button.setAttribute('aria-expanded', String(open));
-      button.lastElementChild.textContent = open ? 'less' : 'more';
+      button.lastElementChild.textContent = open ? '− less' : '+ more';
       if (open) {
         intro.classList.add('is-open');
         text.style.maxHeight = `${text.scrollHeight}px`;

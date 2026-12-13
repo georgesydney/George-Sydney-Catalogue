@@ -591,7 +591,7 @@ a:focus-visible { outline: 1px solid var(--graphite); outline-offset: 4px; }
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  gap: var(--1x);
+  gap: var(--2x);
   padding-right: var(--8x);
 }
 /* Three lines, then "more" opens the rest (long, ease-in-out) */
@@ -606,15 +606,23 @@ a:focus-visible { outline: 1px solid var(--graphite); outline-offset: 4px; }
 .series-intro.is-open .series-intro-text {
   -webkit-line-clamp: unset;
 }
+/* "+ more" / "− less" (Figma "See more"): a Body link, underlined in
+   Lead, turning Graphite on hover */
 .more {
   all: unset;
   cursor: pointer;
-  display: flex;
-  align-items: center;
-  gap: var(--1x);
+  white-space: nowrap;
+}
+.more span {
+  text-decoration: underline 1px var(--lead);
+  text-underline-offset: 4px;
+  text-decoration-skip-ink: auto;
+  transition: text-decoration-color var(--standard) linear;
+}
+@media (hover: hover) {
+  .more:hover span { text-decoration-color: var(--graphite); }
 }
 .more:focus-visible { outline: 1px solid var(--graphite); outline-offset: 4px; }
-.series-intro.is-open .more .chevron { transform: rotate(180deg); }
 
 .works-grid {
   list-style: none;
@@ -959,17 +967,26 @@ a:focus-visible { outline: 1px solid var(--graphite); outline-offset: 4px; }
   .series-works { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--2x); }
   .series-works li:nth-child(n+4) { display: none; }
 
-  .series-header { grid-template-columns: 1fr; row-gap: var(--4x); }
+  /* Series (Figma "Series – small"): 24px round the header, the
+     introduction 24px under the title, its details 12px above the text; works 48px apart, captions
+     8px under the image. */
+  .series-header { grid-template-columns: 1fr; row-gap: var(--6x); padding-bottom: var(--6x); }
   .series-header h1, .series-intro { grid-column: 1; }
-  .series-intro { padding-top: 0; }
+  .series-intro { padding-top: 0; gap: var(--3x); }
   .series-intro-body { padding-right: 0; }
-  .works-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--8x) var(--2x); padding: 0 var(--6x) var(--12x); }
+  .works-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--12x) var(--2x); padding: 0 var(--6x) var(--12x); }
+  .work-caption { padding-top: var(--2x); }
 
-  .about { display: flex; flex-direction: column; padding: 0 var(--6x); }
-  .about-portrait { order: -1; position: static; padding: var(--6x) 0 0; width: 100%; }
-  .about-text { padding-bottom: var(--12x); gap: 0; }
-  .about .page-header { padding: var(--6x) 0 var(--8x); }
+  /* About (Figma "About – small"): the heading, then the portrait edge to
+     edge, then the text blocks 48px apart with 48px above and below,
+     each label 8px over its text. */
+  .about { display: flex; flex-direction: column; padding: 0; }
+  .about-text { display: contents; }
+  .about .page-header { order: 1; padding: var(--6x); }
+  .about-portrait { order: 2; position: static; padding: 0; width: 100%; }
+  .about-blocks { order: 3; gap: var(--12x); padding: var(--12x) var(--6x); }
   .text-block { grid-template-columns: 1fr; row-gap: var(--2x); }
+  .text-block .label { padding: 0; }
   .text-block .label, .text-block-body { grid-column: 1; padding-right: 0; }
   .about-photos { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--2x); padding: 0 var(--6x); }
 
