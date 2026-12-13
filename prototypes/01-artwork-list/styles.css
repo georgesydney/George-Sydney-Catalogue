@@ -534,10 +534,10 @@ a:focus-visible { outline: 1px solid var(--graphite); outline-offset: 4px; }
   color: inherit;
   text-decoration: none;
 }
-/* Small / Heading S at every size, as in Figma */
+/* Heading S: Large at the large breakpoint, Small below it */
 .series-item-title {
-  font-size: var(--small-heading-s-size);
-  line-height: var(--small-heading-s-line);
+  font-size: var(--heading-s-size);
+  line-height: var(--heading-s-line);
 }
 .series-count {
   display: flex;
