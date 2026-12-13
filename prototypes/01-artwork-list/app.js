@@ -2,15 +2,19 @@
   const listEl = document.getElementById('list');
   const previewEl = document.getElementById('preview');
   const layers = [...previewEl.querySelectorAll('.preview-layer')];
-  // Column headers (large) and sort toggles (small) share one sort state.
-  const headers = [...document.querySelectorAll('.list-heading .col, .sort-option')];
+  // Column headers (large) and the sort dropdown (small) share one sort state.
+  const headers = [...document.querySelectorAll('.list-heading .col')];
+  const sortTrigger = document.getElementById('sort-trigger');
+  const sortMenu = document.getElementById('sort-menu');
+  const sortItems = [...sortMenu.querySelectorAll('.sort-item')];
+  const sortDirection = document.getElementById('sort-direction');
 
   const collator = new Intl.Collator('en', { sensitivity: 'base', numeric: true });
   // Bump when images are re-exported, so browsers don't reuse stale copies.
   const IMAGE_VERSION = 5;
   const full = (a) => `images/${a.slug}.webp?v=${IMAGE_VERSION}`;
   // Thumbnails are 128px, so 2x screens keep them for the 64px slot; the
-  // 96px slot on phones takes the 720px home tile (same crop), which the
+  // 80px slot on phones takes the 720px home tile (same crop), which the
   // home page has usually loaded already.
   const thumb = (a) => `images/${a.slug}-thumb.webp?v=${IMAGE_VERSION}`;
   const tile = (a) => `images/${a.slug}-tile.webp?v=1`;
@@ -18,7 +22,7 @@
   /* ---------- Sorting ---------- */
 
   // Direction each column takes when it is first selected.
-  const DEFAULT_DIR = { title: 'asc', year: 'desc', series: 'asc', size: 'asc' };
+  const DEFAULT_DIR = { title: 'asc', year: 'desc', series: 'asc', size: 'asc', availability: 'asc' };
 
   const compareBy = {
     title: (a, b) => collator.compare(a.title, b.title),
@@ -26,6 +30,8 @@
     series: (a, b) => collator.compare(a.series, b.series),
     // Size sorts by area, then width.
     size: (a, b) => a.width * a.height - b.width * b.height || a.width - b.width,
+    // No availability in the catalogue yet, so this falls back to title.
+    availability: (a, b) => collator.compare(a.availability || '', b.availability || ''),
   };
 
   let sort = { key: 'title', dir: 'asc' };
@@ -47,7 +53,7 @@
       li.dataset.slug = a.slug;
       li.innerHTML = `
         <span class="lead">
-          <span class="thumb"><img src="${thumb(a)}" srcset="${thumb(a)} 128w, ${tile(a)} 720w" sizes="(max-width: 1079px) 96px, 64px" alt="" decoding="async"></span>
+          <span class="thumb"><img src="${thumb(a)}" srcset="${thumb(a)} 128w, ${tile(a)} 720w" sizes="(max-width: 1079px) 80px, 64px" alt="" decoding="async"></span>
           <span class="cell cell-title"></span>
         </span>
         <span class="cell cell-year">${a.year}</span>
@@ -71,18 +77,66 @@
       h.classList.toggle('is-desc', on && sort.dir === 'desc');
       h.setAttribute('aria-sort', on ? (sort.dir === 'asc' ? 'ascending' : 'descending') : 'none');
     }
+
+    for (const item of sortItems) {
+      const on = item.dataset.key === sort.key;
+      item.classList.toggle('is-selected', on);
+      item.setAttribute('aria-selected', on);
+      if (on) sortTrigger.querySelector('.sort-current').textContent = item.textContent;
+    }
+    // Figma "Sort direction toggle": the dark arrow shows the direction.
+    sortDirection.querySelector('img').src = `assets/up-down-${sort.dir === 'asc' ? 'ascending' : 'descending'}.svg`;
+    sortDirection.setAttribute('aria-label', sort.dir === 'asc' ? 'Ascending' : 'Descending');
   }
 
-  for (const h of headers) {
-    h.addEventListener('click', () => {
-      const key = h.dataset.key;
-      sort = key === sort.key
-        ? { key, dir: sort.dir === 'asc' ? 'desc' : 'asc' }
-        : { key, dir: DEFAULT_DIR[key] };
-      render();
-      syncHoverToPointer();
+  // A column picked again flips its direction; a new one takes its default.
+  function sortBy(key) {
+    sort = key === sort.key
+      ? { key, dir: sort.dir === 'asc' ? 'desc' : 'asc' }
+      : { key, dir: DEFAULT_DIR[key] };
+    render();
+    syncHoverToPointer();
+  }
+
+  for (const h of headers) h.addEventListener('click', () => sortBy(h.dataset.key));
+
+  /* ---------- Small sort dropdown ---------- */
+
+  // The menu opens over its button, the current choice ticked. Picking a
+  // choice sorts by it in its default direction; the toggle beside flips
+  // the direction.
+  function openMenu(open) {
+    sortMenu.hidden = !open;
+    sortTrigger.setAttribute('aria-expanded', open);
+    if (open) (sortMenu.querySelector('.is-selected') || sortItems[0]).focus();
+  }
+  sortTrigger.addEventListener('click', () => openMenu(sortMenu.hidden));
+  for (const item of sortItems) {
+    item.addEventListener('click', () => {
+      const key = item.dataset.key;
+      if (key !== sort.key) {
+        sort = { key, dir: DEFAULT_DIR[key] };
+        render();
+      }
+      openMenu(false);
+      sortTrigger.focus();
     });
   }
+  sortDirection.addEventListener('click', () => sortBy(sort.key));
+  document.addEventListener('pointerdown', (e) => {
+    if (!sortMenu.hidden && !e.target.closest('.sort-select')) openMenu(false);
+  });
+  document.addEventListener('keydown', (e) => {
+    if (sortMenu.hidden) return;
+    if (e.key === 'Escape') { openMenu(false); sortTrigger.focus(); }
+    if (e.key === 'Tab') { openMenu(false); sortTrigger.focus(); } // Tab then moves on from the button
+    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+      e.preventDefault();
+      const i = sortItems.indexOf(document.activeElement);
+      const step = e.key === 'ArrowDown' ? 1 : -1;
+      sortItems[(i + step + sortItems.length) % sortItems.length].focus();
+    }
+  });
 
   /* ---------- Hover preview ---------- */
 

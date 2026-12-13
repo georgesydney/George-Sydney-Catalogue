@@ -19,8 +19,7 @@
   --graphite: #242424;
   --trace: #f7f5f2;
   --charcoal: #727272;
-  /* Body L link underline (not a Figma variable yet) */
-  --link-underline: #d2d1d1;
+  --lead: #d2d1d1;
   /* Trace at 70%: the glass fill for the nav, buttons and hovered rows */
   --trace-glass: color-mix(in srgb, var(--trace) 70%, transparent);
 
@@ -132,7 +131,7 @@ body {
    baseline, skipping descenders. On hover the underline turns Graphite. */
 .text-link, .series-link {
   color: inherit;
-  text-decoration: underline 1px var(--link-underline);
+  text-decoration: underline 1px var(--lead);
   text-underline-offset: 4px;
   text-decoration-skip-ink: auto;
   transition: text-decoration-color var(--standard) linear;
@@ -744,12 +743,13 @@ a:focus-visible { outline: 1px solid var(--graphite); outline-offset: 4px; }
 .sheet-gallery img { display: block; width: 100%; height: auto; }
 
 /* Small-screen pieces, hidden on the large layout */
-.sort-options, .menu-button, .cell-heading, .cell-dims { display: none; }
+.sort-bar, .menu-button, .cell-heading, .cell-dims { display: none; }
 
 /* ---------- Small layout ---------------------------------------------------
-   Values from Figma: "Artwork list — small" (393px). Below 1080px the
-   12-column table becomes a stack: two lines of details on the left, a 96px
-   image on the right, and the column header becomes three sort toggles. */
+   Values from Figma: "Index – small" (393px). Below 1080px the 12-column
+   table becomes a stack: two lines of details on the left, an 80px image
+   on the right, and the column header becomes a sort dropdown and a
+   direction toggle. */
 @media (max-width: 1079px) {
   /* Small mode for the type styles */
   :root {
@@ -769,68 +769,91 @@ a:focus-visible { outline: 1px solid var(--graphite); outline-offset: 4px; }
   .list-heading,
   .preview { display: none; }
 
-  /* Label: Title · Year · Series toggles. The current one has a
-     filled square and a chevron for its direction. */
-  .sort-options {
+  /* Index header (Figma "Header/Small"): 24px all round, so the sort bar
+     sits right under it */
+  .page-list .page-header { padding: var(--6x); }
+
+  /* Sort bar (Figma "Sort"): 64px, kept at the top as the list scrolls.
+     Body; the current sort and a chevron on the left, the direction
+     toggle on the right. */
+  .sort-bar {
     position: sticky;
     top: 0;
     z-index: 2;
     display: flex;
     align-items: center;
-    gap: var(--4x);
-    padding: var(--6x);
+    justify-content: space-between;
+    height: var(--16x);
+    padding: var(--2x) var(--6x);
     background: var(--paper);
   }
-  .sort-option {
+  .sort-select { position: relative; }
+  .sort-trigger, .sort-item, .sort-direction {
     all: unset;
     cursor: pointer;
-    display: flex;
-    align-items: center;
-    gap: var(--1x);
-    font-family: var(--mono);
-    font-size: var(--label-size);
-    line-height: var(--label-line);
-    letter-spacing: var(--label-tracking);
-    text-transform: uppercase;
-    white-space: nowrap;
+    font: inherit;
+    font-feature-settings: inherit;
   }
-  .sort-option:focus-visible { outline: 1px solid var(--graphite); outline-offset: 4px; }
-  .sort-box {
+  .sort-trigger:focus-visible,
+  .sort-item:focus-visible,
+  .sort-direction:focus-visible { outline: 1px solid var(--graphite); outline-offset: -1px; }
+  .sort-trigger { display: flex; align-items: center; gap: var(--1x); white-space: nowrap; }
+  .sort-trigger-chevron { display: grid; place-items: center; width: 12px; height: 12px; }
+  .sort-trigger-chevron img { display: block; }
+
+  /* Direction toggle (Figma "Sort direction toggle"): a 24px icon whose
+     dark arrow shows the direction; app.js swaps it */
+  .sort-direction {
     display: grid;
     place-items: center;
-    width: 12px;
-    height: 12px;
+    width: 48px;
+    height: 48px;
+    margin-right: calc(-1 * var(--3x)); /* icon 24px in from the edge */
   }
-  .sort-box::before {
-    content: "";
-    width: 8px;
-    height: 8px;
-    box-sizing: border-box;
-    border: 1px solid var(--charcoal);
-  }
-  .sort-option.is-sorted .sort-box::before {
-    border-color: var(--graphite);
-    background: var(--graphite);
-  }
-  .sort-chevron { display: block; width: 12px; height: 12px; visibility: hidden; }
-  .sort-option.is-sorted .sort-chevron { visibility: visible; }
-  .sort-option.is-desc .sort-chevron { transform: rotate(180deg); }
+  .sort-direction img { display: block; }
 
-  /* Rows: "Title, Year" and dimensions in Body beside a 96px image, 8px
-     apart; rows 16px apart */
+  /* Dropdown (Figma "Dropdown"): 200px of glass over the bar, rows 48px,
+     each name where the button's is so the menu opens in place; a tick
+     beside the current one. */
+  .sort-menu {
+    position: absolute;
+    left: calc(-1 * var(--3x));
+    top: -22px; /* the bar's top edge, so each name sits 22px down as the button's does */
+    width: 200px;
+    display: flex;
+    flex-direction: column;
+    padding: var(--2x) 0;
+    border-radius: var(--1x);
+    background: var(--trace-glass);
+    -webkit-backdrop-filter: blur(20px);
+    backdrop-filter: blur(20px);
+  }
+  .sort-menu[hidden] { display: none; }
+  .sort-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: var(--12x);
+    padding: 0 var(--3x);
+  }
+  .sort-item img { display: block; visibility: hidden; }
+  .sort-item.is-selected img { visibility: visible; }
+
+  /* Rows (Figma "Artwork index item"): "Title, Year" and dimensions in
+     Body at the top, an 80px image beside them 8px away; rows 32px apart,
+     12px below the sort bar */
   .list {
     display: flex;
     flex-direction: column;
-    gap: var(--4x);
-    padding: 0 var(--6x);
+    gap: var(--8x);
+    padding: var(--3x) var(--6x) 0;
   }
   .row {
-    grid-template-columns: minmax(0, 1fr) 96px;
-    /* two lines centred against the 96px image */
-    grid-template-rows: 1fr var(--body-line) var(--body-line) 1fr;
+    grid-template-columns: minmax(0, 1fr) 80px;
+    grid-template-rows: var(--body-line) var(--body-line) 1fr;
     column-gap: var(--2x);
     align-items: start;
-    height: 96px;
+    height: 80px;
     padding: 0;
   }
   .row::before { display: none; }
@@ -839,25 +862,25 @@ a:focus-visible { outline: 1px solid var(--graphite); outline-offset: 4px; }
   .cell { grid-column: 1; }
   .cell-title, .cell-year,
   .cell-size, .cell-availability { display: none; }
-  .cell-heading { display: flex; grid-row: 2; }
+  .cell-heading { display: flex; grid-row: 1; }
   .heading-title { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
   .heading-year { flex: none; }
-  .cell-dims { display: block; grid-row: 3; }
+  .cell-dims { display: block; grid-row: 2; }
 
   /* Works in a series get a third line, the series name, between the
      heading and the dimensions; works without one keep two lines. */
   .cell-series { display: none; }
   .row:has(.series-link) {
-    grid-template-rows: 1fr repeat(3, var(--body-line)) 1fr;
+    grid-template-rows: repeat(3, var(--body-line)) 1fr;
   }
-  .row:has(.series-link) .cell-series { display: block; grid-row: 3; }
-  .row:has(.series-link) .cell-dims { grid-row: 4; }
+  .row:has(.series-link) .cell-series { display: block; grid-row: 2; }
+  .row:has(.series-link) .cell-dims { grid-row: 3; }
 
   .thumb {
     grid-column: 2;
     grid-row: 1 / -1;
-    width: 96px;
-    height: 96px;
+    width: 80px;
+    height: 80px;
   }
 
   /* Navigation: a centred bar up to 480px wide, 24px from the sides */

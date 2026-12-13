@@ -9,7 +9,7 @@
   <title>Index — George Sydney</title>
   <link rel="preload" href="fonts/signifier-light.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="fonts/SuisseIntlMono-Regular.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="styles.css?v=48">
+  <link rel="stylesheet" href="styles.css?v=51">
 </head>
 <body>
   <!-- Index: sortable list of all works -->
@@ -28,11 +28,23 @@
       <button class="col col-size" data-key="size" type="button">Size<img class="sort-arrow" src="assets/sort-arrow.svg" alt="" width="12" height="12"></button>
       <span class="col col-availability">Availability</span>
     </div>
-    <!-- Small screens: three sort toggles in place of the column header -->
-    <div class="sort-options" role="group" aria-label="Sort works">
-      <button class="sort-option" data-key="title" type="button"><span class="sort-box" aria-hidden="true"></span>Title<img class="sort-chevron" src="assets/sort-arrow.svg" alt="" width="12" height="12"></button>
-      <button class="sort-option" data-key="year" type="button"><span class="sort-box" aria-hidden="true"></span>Year<img class="sort-chevron" src="assets/sort-arrow.svg" alt="" width="12" height="12"></button>
-      <button class="sort-option" data-key="series" type="button"><span class="sort-box" aria-hidden="true"></span>Series<img class="sort-chevron" src="assets/sort-arrow.svg" alt="" width="12" height="12"></button>
+    <!-- Small screens: a sort dropdown and a direction toggle in place of
+         the column header -->
+    <div class="sort-bar">
+      <div class="sort-select">
+        <button class="sort-trigger" id="sort-trigger" type="button" aria-haspopup="listbox" aria-expanded="false" aria-controls="sort-menu">
+          <span class="sort-current">Title</span>
+          <span class="sort-trigger-chevron" aria-hidden="true"><img src="assets/chevron-down.svg" alt="" width="8" height="8"></span>
+        </button>
+        <div class="sort-menu" id="sort-menu" role="listbox" aria-label="Sort by" hidden>
+          <button class="sort-item" data-key="title" type="button" role="option">Title<img src="assets/check.svg" alt="" width="24" height="24"></button>
+          <button class="sort-item" data-key="year" type="button" role="option">Year<img src="assets/check.svg" alt="" width="24" height="24"></button>
+          <button class="sort-item" data-key="series" type="button" role="option">Series<img src="assets/check.svg" alt="" width="24" height="24"></button>
+          <button class="sort-item" data-key="size" type="button" role="option">Size<img src="assets/check.svg" alt="" width="24" height="24"></button>
+          <button class="sort-item" data-key="availability" type="button" role="option">Availability<img src="assets/check.svg" alt="" width="24" height="24"></button>
+        </div>
+      </div>
+      <button class="sort-direction" id="sort-direction" type="button" aria-label="Ascending"><img src="assets/up-down-ascending.svg" alt="" width="24" height="24"></button>
     </div>
     <ol class="list" id="list"></ol>
   </main>
@@ -48,6 +60,6 @@
   <script src="artworks.js?v=23"></script>
   <script src="site.js?v=4"></script>
   <script src="sheet.js?v=2"></script>
-  <script src="app.js?v=31"></script>
+  <script src="app.js?v=33"></script>
 </body>
 </html>
