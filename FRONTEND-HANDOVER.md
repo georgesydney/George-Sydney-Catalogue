@@ -48,10 +48,10 @@ Copy these as CSS custom properties, or as your token system's equivalents. Valu
 | Token | Value | Use |
 |---|---|---|
 | `--paper` | `#fdfcfc` | Page background |
-| `--graphite` | `#242424` | Text, icons, focus rings, hovered underline |
+| `--graphite` | `#242424` | Text, icons, focus rings |
 | `--trace` | `#f7f5f2` | Base of the glass fill |
 | `--trace-glass` | `color-mix(in srgb, var(--trace) 70%, transparent)` | Nav bar, sort dropdown, hovered Index row |
-| `--charcoal` | `#727272` | (defined, currently unused) |
+| `--charcoal` | `#727272` | Hovered underline on text links, sort dropdown chevron and check |
 | `--lead` | `#d2d1d1` | Resting underline on text links |
 
 Glass surfaces (the nav bar and the sort dropdown) also use `backdrop-filter: blur(20px)` and `border-radius: 4px`.
@@ -81,7 +81,7 @@ The artwork sheet background is `color-mix(in srgb, var(--paper) 90%, transparen
 
 Implement them as mode variables (`--heading-l-size`, `--heading-l-line`, `--body-size`, …) that one `@media (max-width: 1079px)` block repoints from the `--large-*` set to the `--small-*` set. See `styles.css` lines 17–66 and 765–776.
 
-**Text link** (Body link): always underlined, `text-decoration: underline 1px var(--lead)`, `text-underline-offset: 4px`, `text-decoration-skip-ink: auto`. On hover the underline colour goes to Graphite over 200ms, linear. This applies to footer links, About links, the series name in Index rows and the sheet, and the "+ more" button.
+**Text link** (Body link): always underlined, `text-decoration: underline 1px var(--lead)`, `text-underline-offset: 4px`, `text-decoration-skip-ink: auto`. On hover the underline colour goes to Charcoal over 200ms, linear. This applies to footer links, About links, the series name in Index rows and the sheet, and the "+ more" button.
 
 ### 2.4 Motion
 
@@ -128,7 +128,7 @@ The prototype's fields (`artworks.js`, 72 works):
 | `series` | string, may be empty | Series name. 36 of the 72 works have no series |
 | `materials` | string | Shown in the sheet as **"Description"** |
 | `width`, `height` | number, cm | Shown as `W × H cm` (a real `×`, not an x) |
-| `availability` | — | **Not in the data yet.** The UI shows `–` in the Index column and the sheet. The Index sort already handles it, falling back to title. If the CMS has an availability field, wire it in; if not, flag it to the developer |
+| `availability` | string, optional | **Sample data only.** 14 of the 72 works (about 20%) carry `"Available"`, so the column and sort have something to show; the rest have no field and show `–`. Available works read **"Available, enquire"** in the Index column and the sheet, with "enquire" a Body link to `mailto:hello@georgesydney.com?subject=<artwork title>` (URL-encoded). On Small Index rows it is an extra last line, shown only for available works. Sorting by Availability puts available works first (ascending), then falls back to title. Replace with the real CMS field |
 | `details[]` | ordered list of `{src, width, height}` | Detail images for the sheet, 2–30 per work, shown in stored order |
 | listing image | single image | The square crop used everywhere except the sheet (section 3.3) |
 
@@ -202,7 +202,7 @@ Numbers are Large values with Small in brackets. Unless a section says otherwise
 
 **Small:**
 - The column header is replaced by a **sort bar**: sticky, 64px tall, padding 8/24, Paper background.
-  - On the left, a trigger with the current sort name in Body and an 8px `chevron-down`.
+  - On the left, a trigger with the current sort name in Body and an 8px `chevron-down` in Charcoal.
   - On the right, a 48×48 **direction toggle** button showing `up-down-ascending.svg` or `up-down-descending.svg` (24px). It sits 24px from the edge.
 - **Dropdown:** 200px wide, glass, radius 4, 8px vertical padding, 48px items with 12px side padding. It opens **in place over the trigger**: positioned left −12px and top −22px, so each item's text sits where the trigger's text was. The current item has a 24px `check.svg` on the right. The options are Title, Year, Series, Size and **Availability** (Availability is only sortable on Small).
 - **Rows:** 80px tall, 32px apart, with the list padded 12/24/0. Two columns: the text (`1fr`) and an 80px image on the right, 8px gap.
@@ -260,7 +260,7 @@ Numbers are Large values with Small in brackets. Unless a section says otherwise
       - **Series** (a text link to the series, or `–`)
       - **Description** (the materials, or `–`)
       - **Size** (`W × H cm`)
-      - **Availability** (`–` for now)
+      - **Availability** ("Available, enquire" with "enquire" as the email link, or `–`)
   - **Gallery** in cols 7–12 (680px at 1440): the detail images at full width, natural height, 4px apart, with 32px top padding.
   - Then the footer.
 - **Small:** single column, no side padding.
@@ -419,12 +419,11 @@ This is the signature interaction of the list.
 ---
 
 ## 7. Known gaps and open items for the developer
-1. **Availability** has no data anywhere yet. The UI shows `–`; confirm the field in the CMS.
+1. **Availability** in the prototype is placeholder data (about 20% of works marked `Available`). Confirm the real field and its values in the CMS.
 2. The **Follow** links (Instagram, Are.na, Cosmos), the **Press** links and the **Credits** links are placeholders.
 3. Only **Transpositions** has a series intro.
 4. The footer copyright year range is hard-coded (2020–2026).
 5. The Works canvas lays out as 9 columns × ceil(n/9) rows. If the catalogue size changes a lot, the block shape is worth a look with the designer.
-6. `--charcoal` is defined in the tokens but unused.
 
 ---
 

@@ -30,8 +30,8 @@
     series: (a, b) => collator.compare(a.series, b.series),
     // Size sorts by area, then width.
     size: (a, b) => a.width * a.height - b.width * b.height || a.width - b.width,
-    // No availability in the catalogue yet, so this falls back to title.
-    availability: (a, b) => collator.compare(a.availability || '', b.availability || ''),
+    // Available works first, then the rest; ties fall back to title.
+    availability: (a, b) => !a.availability - !b.availability || collator.compare(a.availability || '', b.availability || ''),
   };
 
   let sort = { key: 'title', dir: 'asc' };
@@ -61,7 +61,7 @@
           ? `<a class="series-link" href="${SITE.seriesHref(a.series)}">${SITE.esc(a.series)}</a>`
           : '<span class="none">–</span>'}</span>
         <span class="cell cell-size">${a.width} × ${a.height} cm</span>
-        <span class="cell cell-availability">–</span>
+        <span class="cell cell-availability">${SITE.availabilityHTML(a)}</span>
         <span class="cell cell-heading"><span class="heading-title"></span><span class="heading-year">, ${a.year}</span></span>
         <span class="cell cell-dims">${a.width} × ${a.height} cm</span>`;
       li.querySelector('.cell-title').textContent = a.title;
@@ -187,8 +187,8 @@
       clearTimeout(holdTimer);
       holdTimer = setTimeout(() => { expired = true; hideImage(true); }, PREVIEW_HOLD);
     }
-    const overSeries = target.closest('.series-link');
-    expired || overSeries ? hideImage() : show(active);
+    const overLink = target.closest('.series-link, .enquire-link');
+    expired || overLink ? hideImage() : show(active);
   }
 
   async function show(slug) {

@@ -132,7 +132,7 @@ body {
 }
 
 /* Large / Body link: always underlined, 1px in a light grey, 4px below the
-   baseline, skipping descenders. On hover the underline turns Graphite. */
+   baseline, skipping descenders. On hover the underline turns Charcoal. */
 .text-link, .series-link {
   color: inherit;
   text-decoration: underline 1px var(--lead);
@@ -142,7 +142,7 @@ body {
 }
 .text-link:focus-visible, .series-link:focus-visible { outline: 1px solid var(--graphite); outline-offset: 4px; }
 @media (hover: hover) {
-  .text-link:hover, .series-link:hover { text-decoration-color: var(--graphite); }
+  .text-link:hover, .series-link:hover { text-decoration-color: var(--charcoal); }
 }
 
 /* Column header — sticky on scroll (Figma annotation) */
@@ -620,7 +620,7 @@ a:focus-visible { outline: 1px solid var(--graphite); outline-offset: 4px; }
   transition: text-decoration-color var(--standard) linear;
 }
 @media (hover: hover) {
-  .more:hover span { text-decoration-color: var(--graphite); }
+  .more:hover span { text-decoration-color: var(--charcoal); }
 }
 .more:focus-visible { outline: 1px solid var(--graphite); outline-offset: 4px; }
 
@@ -887,6 +887,17 @@ a:focus-visible { outline: 1px solid var(--graphite); outline-offset: 4px; }
   }
   .row:has(.series-link) .cell-series { display: block; grid-row: 2; }
   .row:has(.series-link) .cell-dims { grid-row: 3; }
+
+  /* Available works add a last line, "Available, enquire"; works that
+     aren't available show nothing there. */
+  .row:has(.enquire-link) {
+    grid-template-rows: repeat(3, var(--body-line)) 1fr;
+  }
+  .row:has(.enquire-link) .cell-availability { display: block; grid-row: 3; }
+  .row:has(.series-link):has(.enquire-link) {
+    grid-template-rows: repeat(4, var(--body-line)) 1fr;
+  }
+  .row:has(.series-link) .cell-availability { grid-row: 4; }
 
   .thumb {
     grid-column: 2;

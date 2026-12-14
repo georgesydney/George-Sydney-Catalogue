@@ -65,7 +65,7 @@ const SHEET = (() => {
         ${row('Series', a.series ? `<a class="text-link" href="${seriesHref(a.series)}">${esc(a.series)}</a>` : '–')}
         ${row('Description', a.materials ? esc(a.materials) : '–')}
         ${row('Size', `${a.width} × ${a.height} cm`)}
-        ${row('Availability', '–')}
+        ${row('Availability', SITE.availabilityHTML(a))}
       </dl>`;
     galleryEl.innerHTML = a.details.map((d, i) => `
       <img src="${d.src}" width="${d.width}" height="${d.height}" alt="${esc(a.title)}, image ${i + 1} of ${a.details.length}"

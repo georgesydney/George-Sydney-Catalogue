@@ -78,6 +78,7 @@ const ARTWORKS = [
     "materials": "Found printed paper",
     "width": 19,
     "height": 25.7,
+    "availability": "Available",
     "details": [
       {
         "src": "images/details/pedigree-01.webp",
@@ -223,6 +224,7 @@ const ARTWORKS = [
     "materials": "Found printed paper, staples",
     "width": 17.2,
     "height": 19.4,
+    "availability": "Available",
     "details": [
       {
         "src": "images/details/problem-26-01.webp",
@@ -348,6 +350,7 @@ const ARTWORKS = [
     "materials": "Found printed paper, tape",
     "width": 10,
     "height": 15,
+    "availability": "Available",
     "details": [
       {
         "src": "images/details/brae-dearg-01.webp",
@@ -488,6 +491,7 @@ const ARTWORKS = [
     "materials": "Found printed paper",
     "width": 20,
     "height": 15,
+    "availability": "Available",
     "details": [
       {
         "src": "images/details/bridges-towards-a-past-01.webp",
@@ -643,6 +647,7 @@ const ARTWORKS = [
     "materials": "Found printed paper",
     "width": 32.5,
     "height": 17.5,
+    "availability": "Available",
     "details": [
       {
         "src": "images/details/mirror-movements-exposure-control-01.webp",
@@ -763,6 +768,7 @@ const ARTWORKS = [
     "materials": "Found printed paper",
     "width": 27.2,
     "height": 25.4,
+    "availability": "Available",
     "details": [
       {
         "src": "images/details/seven-percent-01.webp",
@@ -903,6 +909,7 @@ const ARTWORKS = [
     "materials": "Found printed paper",
     "width": 15,
     "height": 20,
+    "availability": "Available",
     "details": [
       {
         "src": "images/details/casualties-of-sound-01.webp",
@@ -1058,6 +1065,7 @@ const ARTWORKS = [
     "materials": "Found printed paper",
     "width": 28,
     "height": 21.4,
+    "availability": "Available",
     "details": [
       {
         "src": "images/details/island-01.webp",
@@ -1183,6 +1191,7 @@ const ARTWORKS = [
     "materials": "Found printed paper",
     "width": 20,
     "height": 25,
+    "availability": "Available",
     "details": [
       {
         "src": "images/details/conversation-with-kelly-01.webp",
@@ -1303,6 +1312,7 @@ const ARTWORKS = [
     "materials": "Found printed paper",
     "width": 21.5,
     "height": 27.8,
+    "availability": "Available",
     "details": [
       {
         "src": "images/details/echo-01.webp",
@@ -1408,6 +1418,7 @@ const ARTWORKS = [
     "materials": "Found printed paper, gouache",
     "width": 18.2,
     "height": 24.8,
+    "availability": "Available",
     "details": [
       {
         "src": "images/details/angle-of-interpretation-01.webp",
@@ -1513,6 +1524,7 @@ const ARTWORKS = [
     "materials": "Found printed paper, photographic prints, gouache, digital",
     "width": 31.5,
     "height": 31.5,
+    "availability": "Available",
     "details": [
       {
         "src": "images/details/symud-01.webp",
@@ -1768,6 +1780,7 @@ const ARTWORKS = [
     "materials": "Found printed paper",
     "width": 15,
     "height": 20,
+    "availability": "Available",
     "details": [
       {
         "src": "images/details/silver-brush-01.webp",
@@ -1898,6 +1911,7 @@ const ARTWORKS = [
     "materials": "Found printed paper, tape",
     "width": 11.4,
     "height": 15.8,
+    "availability": "Available",
     "details": [
       {
         "src": "images/details/sron-dearg-01.webp",

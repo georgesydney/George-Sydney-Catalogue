@@ -26,6 +26,14 @@ const SITE = (() => {
   /* ---------- Helpers ---------- */
 
   const esc = (s) => String(s).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
+
+  // Figma "Artwork text" / "Artwork index item": available works read
+  // "Available, enquire", with "enquire" a Body link that opens an email
+  // to the footer address with the artwork's title as the subject.
+  const enquireHref = (title) => `mailto:${LINKS.email}?subject=${encodeURIComponent(title)}`;
+  const availabilityHTML = (a) => a.availability
+    ? `Available, <a class="text-link enquire-link" href="${esc(enquireHref(a.title))}">enquire</a>`
+    : '–';
   const seriesSlug = (name) => name.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '')
     .replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
   const seriesHref = (name) => `series.html?s=${seriesSlug(name)}`;
@@ -139,5 +147,5 @@ const SITE = (() => {
     footer.innerHTML = footerHTML;
   }
 
-  return { esc, seriesSlug, seriesHref, tileSrc, tileSrcset, allSeries, LINKS, footerHTML, closeMenu: () => setOpen(false) };
+  return { esc, availabilityHTML, seriesSlug, seriesHref, tileSrc, tileSrcset, allSeries, LINKS, footerHTML, closeMenu: () => setOpen(false) };
 })();
