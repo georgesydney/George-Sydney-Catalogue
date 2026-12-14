@@ -280,7 +280,7 @@ These are the parts that make the site feel the way it does. Reproduce the timin
 
 ### 5.1 Nav (every page)
 **Structure:** a `<nav>` fixed at the bottom centre, with 32px below it (on Small, 24px plus `env(safe-area-inset-bottom)`). Inside it is a 64px **glass bar** (radius 4, padding 0 32px) holding:
-- the wordmark on the left, linking home
+- the wordmark on the left, linking home. On hover (hover-capable devices only) it fades from Graphite to **Graphite 40** (standard, linear). The wordmark SVG is Graphite, so the prototype does this as `opacity: 0.4` on the `img`, not on the link, because the link's own opacity is what hides it in sheet mode.
 - the page links on the right: **Works, Index, Series, About** in Body, 4px apart
 - a menu button (Small only)
 - the sheet controls (hidden until a work is open)

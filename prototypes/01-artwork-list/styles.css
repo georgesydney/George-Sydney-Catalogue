@@ -305,6 +305,12 @@ body {
 }
 .wordmark { display: block; }
 .wordmark img { display: block; width: 114.158px; height: 9px; } /* 90% of the SVG's 126.842 × 10 */
+/* Hover: the Graphite wordmark fades to Graphite 40 (standard, linear).
+   It's on the img so it doesn't fight the link's own fade when a work opens. */
+.wordmark img { transition: opacity var(--standard) linear; }
+@media (hover: hover) {
+  .wordmark:hover img { opacity: 0.4; }
+}
 .wordmark:focus-visible { outline: 1px solid var(--graphite); outline-offset: 4px; }
 .pages {
   list-style: none;
