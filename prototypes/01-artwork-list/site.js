@@ -139,7 +139,7 @@ const SITE = (() => {
           <p class="link-row">${LINKS.follow.map((l) => `<a class="text-link" href="${l.href}">${l.label}</a>`).join('')}</p>
         </div>
       </div>
-      <p>© George Sydney 2020–2026</p>`;
+      <p>© George Sydney 2020–${new Date().getFullYear()}</p>`;
   const footer = document.getElementById('footer');
   if (footer) {
     footer.className = 'footer';
