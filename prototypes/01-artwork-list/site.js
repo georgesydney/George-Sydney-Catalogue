@@ -11,11 +11,10 @@ const SITE = (() => {
   ];
   const LINKS = {
     email: 'hello@georgesydney.com',
-    // Placeholders until the real profile addresses are in
     follow: [
-      { label: 'Instagram', href: '#' },
-      { label: 'Are.na', href: '#' },
-      { label: 'Cosmos', href: '#' },
+      { label: 'Instagram', href: 'https://www.instagram.com/ephemera_archive_/' },
+      { label: 'Are.na', href: 'https://www.are.na/george-sydney-selwyn-brace' },
+      { label: 'Cosmos', href: 'https://www.cosmos.so/george.sydney/collections' },
     ],
   };
   const current = document.documentElement.dataset.page;

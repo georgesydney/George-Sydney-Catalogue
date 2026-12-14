@@ -161,7 +161,10 @@ The art direction depends on these. **Every listing image is a square render of 
 ### 3.4 Site-wide copy and links
 
 - Email: `hello@georgesydney.com`
-- Follow links: Instagram, Are.na, Cosmos. **The prototype URLs are placeholders (`#`)**; take the real ones from the CMS or ask.
+- Follow links, in this order:
+  - Instagram → `https://www.instagram.com/ephemera_archive_/`
+  - Are.na → `https://www.are.na/george-sydney-selwyn-brace`
+  - Cosmos → `https://www.cosmos.so/george.sydney/collections`
 - Footer: "Sales" → "Contact for originals, prints or commissions"; "Contact" → the email; "Follow" → the three links; "© George Sydney 2020–2026".
 - The About page copy is in `about.html`. Press and Credits links are placeholders.
 - About images: `assets/about/portrait.jpg` (933×1400) and `studio-1…4.jpg` (≈1050×1400). Alt text is in `about.html`.
@@ -420,7 +423,7 @@ This is the signature interaction of the list.
 
 ## 7. Known gaps and open items for the developer
 1. **Availability** in the prototype is placeholder data (about 20% of works marked `Available`). Confirm the real field and its values in the CMS.
-2. The **Follow** links (Instagram, Are.na, Cosmos), the **Press** links and the **Credits** links are placeholders.
+2. The **Press** links and the **Credits** links are placeholders.
 3. Only **Transpositions** has a series intro.
 4. The footer copyright year range is hard-coded (2020–2026).
 5. The Works canvas lays out as 9 columns × ceil(n/9) rows. If the catalogue size changes a lot, the block shape is worth a look with the designer.
